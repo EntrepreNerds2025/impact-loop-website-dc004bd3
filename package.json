@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-rss.mjs && vite build",
+    "build": "node scripts/validate-blog.mjs && node scripts/build-rss.mjs && vite build && node scripts/prerender-blog.mjs",
     "build:dev": "vite build --mode development",
     "build:rss": "node scripts/build-rss.mjs",
+    "validate:blog": "node scripts/validate-blog.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

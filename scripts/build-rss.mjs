@@ -1,65 +1,42 @@
 /**
- * Build-time RSS feed generator for impactloop.ca/blog.
- * Reads /content/blog/*.md, parses frontmatter, writes /public/rss.xml.
- * Wired into `npm run build`.
+ * Build-time RSS feed for impactloop.ca/blog. Writes public/rss.xml from published posts only
+ * (drafts and published: false stay out). Wired into `npm run build`.
+ * lastBuildDate follows the newest published post, so the file only changes when the blog does.
  */
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import yaml from "js-yaml";
+import { loadPosts, publishedOnly } from "./lib/blog-build.mjs";
+import { SITE_URL } from "../src/lib/blog-schema.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = join(__dirname, "..");
-const SITE_URL = "https://impactloop.ca";
-const BLOG_DIR = join(ROOT, "content", "blog");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIR = join(ROOT, "public");
 const OUT_PATH = join(PUBLIC_DIR, "rss.xml");
 
-const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
-
-const parseFrontmatter = (raw) => {
-  const m = raw.match(FRONTMATTER_REGEX);
-  if (!m) return { data: {}, body: raw };
-  try {
-    return { data: yaml.load(m[1]) || {}, body: m[2] };
-  } catch {
-    return { data: {}, body: m[2] || raw };
-  }
-};
-
 const escapeXml = (s = "") =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-const main = () => {
-  if (!existsSync(BLOG_DIR)) {
-    console.warn(`[rss] No blog directory at ${BLOG_DIR}, skipping.`);
-    return;
-  }
-  const files = readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md"));
-  const posts = files
-    .map((file) => parseFrontmatter(readFileSync(join(BLOG_DIR, file), "utf8")).data)
-    .filter((p) => p && p.published === true && p.title && p.slug && p.date)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+/** Noon UTC keeps the calendar day the same in Toronto and in UTC. */
+const rssDate = (isoDay) => new Date(`${isoDay}T12:00:00Z`).toUTCString();
 
-  const lastBuildDate = new Date().toUTCString();
-  const items = posts
-    .map((p) => {
-      const url = `${SITE_URL}/blog/${p.slug}`;
-      const pubDate = new Date(p.date).toUTCString();
-      const desc = p.excerpt || p.metaDescription || "";
+export function buildRss(posts) {
+  const published = publishedOnly(posts);
+  const newest = published.map((post) => post.lastModified || post.date).sort().at(-1);
+  const items = published
+    .map((post) => {
+      const url = `${SITE_URL}/blog/${post.slug}`;
       return `    <item>
-      <title>${escapeXml(p.title)}</title>
+      <title>${escapeXml(post.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${pubDate}</pubDate>
-      <description>${escapeXml(desc)}</description>
-      <category>${escapeXml(p.category || "Uncategorized")}</category>
+      <pubDate>${rssDate(post.date)}</pubDate>
+      <description>${escapeXml(post.description)}</description>
+      <category>${escapeXml(post.category)}</category>
     </item>`;
     })
     .join("\n");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Impact Loop Blog</title>
@@ -67,14 +44,16 @@ const main = () => {
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
     <description>Storytelling, strategy, and practical AI for nonprofits, foundations, and CSR teams. ADAPT cycles in motion, written by Rovonn Russell.</description>
     <language>en-ca</language>
-    <lastBuildDate>${lastBuildDate}</lastBuildDate>
-${items}
+${newest ? `    <lastBuildDate>${rssDate(newest)}</lastBuildDate>\n` : ""}${items}
   </channel>
-</rss>`;
+</rss>
+`;
+}
 
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const { posts } = loadPosts(join(ROOT, "content", "blog"));
   if (!existsSync(PUBLIC_DIR)) mkdirSync(PUBLIC_DIR, { recursive: true });
-  writeFileSync(OUT_PATH, xml, "utf8");
-  console.log(`[rss] Wrote ${posts.length} posts to ${OUT_PATH}`);
-};
-
-main();
+  writeFileSync(OUT_PATH, buildRss(posts), "utf8");
+  console.log(`[rss] Wrote ${publishedOnly(posts).length} published post(s) to public/rss.xml`);
+}

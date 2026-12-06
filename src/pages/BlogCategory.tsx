@@ -31,6 +31,7 @@ const BlogCategory = () => {
       title: `${category} | Blog | Impact Loop`,
       description: CATEGORY_BLURBS[category] || `Posts in the ${category} category.`,
       ogType: "website",
+      canonical: `https://impactloop.ca/blog/category/${categorySlug(category)}`,
     });
     return resetSEO;
   }, [category]);
@@ -43,7 +44,7 @@ const BlogCategory = () => {
     <Layout>
       <main>
         <section className="bg-gradient-to-br from-[#2e44d6] via-[#4838d8] to-[#6e3acb] px-6 py-20 text-white md:px-12 md:py-28">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-6xl">
             <Link
               to="/blog"
               className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#f7d76a] hover:underline"
@@ -61,14 +62,14 @@ const BlogCategory = () => {
         </section>
 
         <section className="bg-[#fafbfd] px-6 py-16 md:px-12 md:py-24">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-6xl">
             <CategoryNav activeCategory={categorySlug(category)} />
             {posts.length === 0 ? (
               <div className="rounded-md border border-[#e6e8ef] bg-white p-12 text-center">
                 <p className="text-[#6b6f7a]">No posts published in this category yet. Check back soon.</p>
               </div>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {posts.map((p) => (
                   <PostCard key={p.slug} post={p} />
                 ))}
