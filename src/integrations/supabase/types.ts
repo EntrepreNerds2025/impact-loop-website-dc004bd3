@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -31,6 +31,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           content?: string
@@ -88,6 +89,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brief_sent_at?: string | null
           budget_range?: string | null
@@ -144,6 +146,7 @@ export type Database = {
           organization: string | null
           service_interest: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -173,6 +176,7 @@ export type Database = {
           image_url: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -207,6 +211,7 @@ export type Database = {
           viewer_timezone: string | null
           visitor_hash: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -249,6 +254,7 @@ export type Database = {
           organization: string
           report_slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -282,6 +288,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           cover_image: string
           cover_label?: string | null
@@ -334,6 +341,7 @@ export type Database = {
           visual_prompt_notes: string | null
           website_or_social_link: string
         }
+        ComputedFields: never
         Insert: {
           assigned_team_member?: string | null
           created_at?: string
@@ -392,19 +400,20 @@ export type Database = {
           id: number
           occurred_at: string
           path: string
-          props: Json
+          props: NonNullable<Json>
           referrer: string | null
-          utm: Json
+          utm: NonNullable<Json>
           visitor: string | null
         }
+        ComputedFields: never
         Insert: {
           event?: string
           id?: never
           occurred_at?: string
           path: string
-          props?: Json
+          props?: NonNullable<Json>
           referrer?: string | null
-          utm?: Json
+          utm?: NonNullable<Json>
           visitor?: string | null
         }
         Update: {
@@ -412,9 +421,9 @@ export type Database = {
           id?: never
           occurred_at?: string
           path?: string
-          props?: Json
+          props?: NonNullable<Json>
           referrer?: string | null
-          utm?: Json
+          utm?: NonNullable<Json>
           visitor?: string | null
         }
         Relationships: []
@@ -428,6 +437,7 @@ export type Database = {
           organization: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -453,6 +463,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
