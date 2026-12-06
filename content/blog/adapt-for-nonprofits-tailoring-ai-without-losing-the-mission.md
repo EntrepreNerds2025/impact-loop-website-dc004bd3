@@ -1,8 +1,8 @@
 ---
 title: "ADAPT for Nonprofits: How to Tailor AI Without Losing the Mission"
 slug: "adapt-for-nonprofits-tailoring-ai-without-losing-the-mission"
-date: "2026-05-05"
-lastModified: "2026-05-05"
+date: "2026-10-25"
+lastModified: "2026-10-25"
 author: "rovonn-russell"
 category: "Strategy"
 tags: ["nonprofit", "ai", "adapt-framework", "team-training", "ai-strategy"]
@@ -11,7 +11,8 @@ featuredImage: "/posts/impact-loop/adapt-for-nonprofits-hero.jpg"
 featuredImageAlt: "A nonprofit team gathered around a laptop, working through an AI workflow on a whiteboard"
 seoTitle: "ADAPT for Nonprofits: AI Without Losing the Mission | Impact Loop"
 metaDescription: "Most nonprofit AI adoption fails because teams skip Assess and Discover. The ADAPT framework, tailored for mission-driven organizations. Free workbook included."
-published: false
+draft: false
+published: true
 faq:
   - question: "Do nonprofits really need a different approach to AI than businesses?"
     answer: "Yes. Nonprofits operate on trust capital that takes years to build and minutes to lose. Generic AI adoption playbooks optimize for speed and efficiency, which works fine for SaaS companies but breaks down when your audience is donors, foundations, and community members evaluating whether your communications still feel human. The ADAPT approach starts with what your work is actually doing for your stakeholders, then decides where AI fits."
@@ -22,7 +23,7 @@ faq:
   - question: "How long does an ADAPT cycle take to run with a nonprofit team?"
     answer: "We design our paid ADAPT AI Training engagements as 4-week cycles. The free Nonprofit AI Adoption Workbook walks teams through a self-directed 30-day version. Either way, the goal is one specific workflow audited, one small system built, and one clean hand-off to the team, not a department-wide AI rollout."
   - question: "What is Impact Loop's ADAPT AI Training service for nonprofits?"
-    answer: "ADAPT AI Training is a 4-week structured engagement where we run one full ADAPT cycle with your team, identify the highest-leverage place AI can support your work, build a small production system, and hand off a runbook so your team can maintain it. Engagements typically range from $5,000 to $15,000 depending on team size and scope. Discovery calls are free."
+    answer: "ADAPT AI Training is a 4-week structured engagement where we run one full ADAPT cycle with your team, identify the highest-leverage place AI can support your work, build a small production system, and hand off a runbook so your team can maintain it. Scope and pricing are tailored to team size and workflow needs. Discovery calls are free."
 ---
 
 A nonprofit director called me last quarter. Her board had passed a motion. The org needed to "use AI to be more efficient." She had ninety days to come back with a plan.
@@ -157,7 +158,7 @@ For CSR teams: the same pattern applies. The corporate-volunteer day at the nonp
 
 Everything I just walked through is also in a workbook we built for nonprofit teams who want to run an ADAPT cycle on their own. It is a 30-day self-directed version of the same framework, with diagnostic questions, sample workflows, the Trust Test, anti-patterns to avoid, and the runbook templates. Free, no upsell, downloadable from the site.
 
-For nonprofits that want to run the cycle with experienced facilitation rather than self-directed, we deliver ADAPT AI Training as a 4-week paid engagement. One ADAPT cycle, one specific workflow shipped, one runbook handed off. Engagements typically range from $5,000 to $15,000 depending on team size and scope.
+For nonprofits that want to run the cycle with experienced facilitation rather than self-directed, we deliver ADAPT AI Training as a 4-week paid engagement. One ADAPT cycle, one specific workflow shipped, one runbook handed off, scoped to your team size and workflow needs.
 
 Either path leaves the org with a working system the team owns and a framework they can run on the next workflow without us.
 
@@ -171,4 +172,4 @@ Big respect to the nonprofit and foundation leaders who have run early ADAPT cyc
 
 ---
 
-*Want to run an ADAPT cycle with your team? [Download the free Nonprofit AI Adoption Workbook](/nonprofit-ai-workbook) for the self-directed 30-day version, or [book a discovery call for ADAPT AI Training](https://impactloop.ca/booking) for the 4-week facilitated engagement.*
+*Want to run an ADAPT cycle with your team? [Download the free Nonprofit AI Adoption Workbook](/nonprofit-ai-workbook) for the self-directed 30-day version, or [book a discovery call for ADAPT AI Training](/bookings) for the 4-week facilitated engagement.*

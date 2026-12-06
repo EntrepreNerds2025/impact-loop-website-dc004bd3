@@ -107,14 +107,13 @@ describe("the repo's own content", () => {
     expect(posts.some((post) => post.slug.startsWith("_") || post.file === "_template.md")).toBe(false);
   });
 
-  it("keeps the ADAPT post and the three launch drafts unpublished", () => {
-    const unpublished = [
-      "adapt-for-nonprofits-tailoring-ai-without-losing-the-mission",
-      "gala-planning-timeline-when-to-book-your-gala-film",
-      "event-recap-video-turn-footage-into-three-story-clips",
-      "outputs-vs-outcomes-story-for-agm-and-funder-reports",
-    ];
-    for (const slug of unpublished) expect(posts.find((post) => post.slug === slug)?.published).toBe(false);
+  it("publishes all four articles by Rovonn Russell, spaced two weeks apart ending today", () => {
+    expect(publishedOnly(posts).map((post) => [post.slug, post.date, post.authorName])).toEqual([
+      ["outputs-vs-outcomes-story-for-agm-and-funder-reports", "2026-12-06", "Rovonn Russell"],
+      ["event-recap-video-turn-footage-into-three-story-clips", "2026-11-22", "Rovonn Russell"],
+      ["gala-planning-timeline-when-to-book-your-gala-film", "2026-11-08", "Rovonn Russell"],
+      ["adapt-for-nonprofits-tailoring-ai-without-losing-the-mission", "2026-10-25", "Rovonn Russell"],
+    ]);
   });
 
   it("keeps the /blogs/* 301 and the category route", () => {

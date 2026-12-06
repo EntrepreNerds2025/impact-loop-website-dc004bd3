@@ -1,7 +1,7 @@
 ---
 title: "Outputs vs Outcomes: How to Tell the Story Part of Your AGM and Funder Reports"
 slug: "outputs-vs-outcomes-story-for-agm-and-funder-reports"
-date: "2027-01-12"
+date: "2026-12-06"
 lastModified: "2026-12-06"
 author: "rovonn-russell"
 category: "Strategy"
@@ -13,8 +13,8 @@ metaDescription: "Outputs count what you did. Outcomes describe what changed. A 
 featuredImage: "/blog/covers/outputs-vs-outcomes-story-for-agm-and-funder-reports.jpg"
 featuredImageAlt: "A desk with a printed annual report, a pen and a closed notebook in soft morning light"
 cta: "snapshot"
-draft: true
-published: false
+draft: false
+published: true
 faq:
   - question: "What is the difference between an output and an outcome?"
     answer: "An output counts what an organization did, such as workshops held or meals served. An outcome describes what changed for people because of it, such as new skills, stronger connections or easier access to care. Funders usually want both, with the outcome explained honestly."

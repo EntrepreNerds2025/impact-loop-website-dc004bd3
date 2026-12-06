@@ -1,8 +1,8 @@
 ---
 title: "Event Recap Video: Turn One Night of Footage Into Three Short Story Clips"
 slug: "event-recap-video-turn-footage-into-three-story-clips"
-date: "2027-01-07"
-lastModified: "2026-12-06"
+date: "2026-11-22"
+lastModified: "2026-11-22"
 author: "rovonn-russell"
 category: "Storytelling"
 tags: ["event-recap-video", "story-clips", "nonprofit", "footage", "consent"]
@@ -14,8 +14,8 @@ featuredImage: "/blog/covers/event-recap-video-turn-footage-into-three-story-cli
 featuredImageAlt: "A quiet editing desk with a laptop showing an empty video timeline, a notebook and a desk lamp, beside a window"
 # Flip to "story-cuts" once the /impact-story-cuts page is live. Until then the CTA is the Free Impact Snapshot.
 cta: "snapshot"
-draft: true
-published: false
+draft: false
+published: true
 faq:
   - question: "What is an event recap video?"
     answer: "An event recap video is a short piece that shows what happened at an event and why it mattered. For a nonprofit, the most useful ones focus on a few real moments and people's own words, rather than trying to cover the whole night."

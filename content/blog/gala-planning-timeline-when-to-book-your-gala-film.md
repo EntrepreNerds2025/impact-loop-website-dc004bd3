@@ -1,8 +1,8 @@
 ---
 title: "Gala Planning Timeline: When to Book Your Film for a Spring 2027 Event"
 slug: "gala-planning-timeline-when-to-book-your-gala-film"
-date: "2027-01-05"
-lastModified: "2026-12-06"
+date: "2026-11-08"
+lastModified: "2026-11-08"
 author: "rovonn-russell"
 category: "Strategy"
 tags: ["gala", "fundraising-events", "event-video", "nonprofit", "planning"]
@@ -13,8 +13,8 @@ metaDescription: "A plain gala planning timeline for nonprofits: what to decide 
 featuredImage: "/blog/covers/gala-planning-timeline-when-to-book-your-gala-film.jpg"
 featuredImageAlt: "An empty banquet hall set for a gala, with round tables, warm lighting and a projection screen at the front of the room"
 cta: "snapshot"
-draft: true
-published: false
+draft: false
+published: true
 faq:
   - question: "How far ahead should a nonprofit book a gala film?"
     answer: "Our working guide is about 8 to 10 weeks before the event. That gives time to choose the story, confirm consent with the people involved, shoot, edit, collect feedback and test the file in the venue. A shorter timeline can still work with a smaller scope, but it leaves less room for revisions."
