@@ -8,6 +8,13 @@
       "when": 1789221392796,
       "tag": "0000_restrict_lead_pii_to_admins_and_hide_unpublished_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796551104409,
+      "tag": "0001_harden_rls_and_storage_policies",
+      "breakpoints": true
     }
   ]
 }
