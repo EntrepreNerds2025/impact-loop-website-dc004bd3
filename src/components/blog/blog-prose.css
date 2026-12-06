@@ -1,0 +1,77 @@
+/*
+ * Article styles for blog posts only. Scoped to .il-prose so they cannot reach other pages
+ * (the Tailwind typography plugin is not enabled site-wide, and About/Privacy/Terms rely on that).
+ */
+.il-prose {
+  @apply text-lg leading-relaxed text-[#1f2233];
+}
+.il-prose > * + * {
+  @apply mt-6;
+}
+.il-prose h2 {
+  @apply mt-14 mb-5 font-serif text-3xl font-bold leading-tight text-[#1f2233] md:text-4xl;
+  scroll-margin-top: 6rem;
+}
+.il-prose h3 {
+  @apply mt-10 mb-4 font-serif text-2xl font-bold leading-snug text-[#2e44d6];
+  scroll-margin-top: 6rem;
+}
+.il-prose h2 + *,
+.il-prose h3 + * {
+  @apply mt-0;
+}
+.il-prose .heading-anchor {
+  @apply text-inherit no-underline;
+}
+.il-prose p {
+  @apply leading-[1.8];
+}
+.il-prose a:not(.heading-anchor) {
+  @apply font-medium text-[#6e3acb] underline decoration-[#6e3acb]/30 underline-offset-4 hover:decoration-[#6e3acb];
+}
+.il-prose strong {
+  @apply font-semibold text-[#1f2233];
+}
+.il-prose ul,
+.il-prose ol {
+  @apply space-y-2 pl-6;
+}
+.il-prose ul {
+  @apply list-disc marker:text-[#6e3acb];
+}
+.il-prose ol {
+  @apply list-decimal marker:font-semibold marker:text-[#6e3acb];
+}
+.il-prose li {
+  @apply pl-1 leading-[1.7];
+}
+.il-prose blockquote {
+  @apply border-l-4 border-[#6e3acb] bg-[#f5f4ff] px-6 py-4 font-serif text-xl italic;
+}
+.il-prose hr {
+  @apply my-12 border-[#e6e8ef];
+}
+.il-prose table {
+  @apply w-full border-collapse text-left text-base;
+}
+.il-prose thead th {
+  @apply border-b-2 border-[#1f2233] px-3 py-3 font-semibold text-[#1f2233];
+}
+.il-prose tbody td {
+  @apply border-b border-[#e6e8ef] px-3 py-3 align-top;
+}
+.il-prose tbody tr:nth-child(even) {
+  @apply bg-[#fafbfd];
+}
+.il-prose td:first-child {
+  @apply whitespace-nowrap font-semibold;
+}
+.il-prose em {
+  @apply italic;
+}
+.il-prose code {
+  @apply rounded bg-[#f5f4ff] px-1.5 py-0.5 text-[0.9em];
+}
+.il-prose p:last-child > em:only-child {
+  @apply block border-t border-[#e6e8ef] pt-6 text-sm not-italic text-[#6b6f7a];
+}

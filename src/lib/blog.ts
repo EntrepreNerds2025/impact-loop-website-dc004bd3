@@ -1,110 +1,30 @@
 /**
  * Impact Loop blog data layer.
- * Loads markdown files from /content/blog at build time via Vite's import.meta.glob,
- * parses YAML frontmatter with js-yaml, and exposes a query API.
+ * Loads Markdown files from /content/blog at build time (Vite import.meta.glob) and applies the
+ * shared rules in ./blog-schema.mjs, the same rules the build scripts use for RSS, the sitemap
+ * and the prerendered pages. A post that breaks a rule is skipped here; `npm run build` fails on it.
  *
- * Mirrors the structure used on rovonnrussell.com so future blog work is consistent
- * across both brands. Same author voice, different audience emphasis.
+ * Published = draft is not true AND published is not false.
+ * In the Lovable editor preview (dev mode), drafts open at /blog/<slug> with a draft banner so they
+ * can be reviewed. They never appear in lists, and production builds never show them.
  */
-import yaml from "js-yaml";
+import {
+  ALL_CATEGORIES as CATEGORIES,
+  CTAS,
+  POSTS_PER_PAGE,
+  categorySlug as toCategorySlug,
+  isTemplateFile,
+  normalizePost,
+  parseMarkdownFile,
+  sortNewestFirst,
+  tagSlug as toTagSlug,
+} from "./blog-schema.mjs";
+import type { BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo } from "./blog-schema.mjs";
 
-// Lightweight browser-safe reading-time replacement (the `reading-time` npm
-// package pulls in Node `stream`/`util` and crashes in the browser).
-function readingTime(text: string): { minutes: number; text: string; words: number } {
-  const words = (text.match(/\S+/g) || []).length;
-  const minutes = words / 200;
-  const displayMinutes = Math.max(1, Math.ceil(minutes));
-  return { minutes, text: `${displayMinutes} min read`, words };
-}
+export type { BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo };
+export { POSTS_PER_PAGE };
 
-export type BlogCategory =
-  | "Storytelling"
-  | "Strategy"
-  | "AI for Impact"
-  | "Case Study"
-  | "Industry Insight";
-
-export interface BlogFAQ {
-  question: string;
-  answer: string;
-}
-
-export interface BlogFrontmatter {
-  title: string;
-  slug: string;
-  date: string;
-  lastModified?: string;
-  author: string;
-  category: BlogCategory;
-  tags: string[];
-  excerpt: string;
-  seoTitle?: string;
-  metaDescription?: string;
-  featuredImage?: string;
-  featuredImageAlt?: string;
-  faq?: BlogFAQ[];
-  published: boolean;
-}
-
-export interface BlogPost extends BlogFrontmatter {
-  body: string;
-  readingMinutes: number;
-  readingText: string;
-  wordCount: number;
-}
-
-export const ALL_CATEGORIES: BlogCategory[] = [
-  "Storytelling",
-  "Strategy",
-  "AI for Impact",
-  "Case Study",
-  "Industry Insight",
-];
-
-const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
-
-function parseFrontmatter(raw: string): { data: Record<string, unknown>; body: string } {
-  const match = raw.match(FRONTMATTER_REGEX);
-  if (!match) return { data: {}, body: raw };
-  const [, fmText, body] = match;
-  let data: Record<string, unknown> = {};
-  try {
-    const parsed = yaml.load(fmText);
-    if (parsed && typeof parsed === "object") data = parsed as Record<string, unknown>;
-  } catch (err) {
-    console.error("Frontmatter parse error:", err);
-  }
-  return { data, body: body.trimStart() };
-}
-
-function buildPost(slug: string, raw: string): BlogPost | null {
-  const { data, body } = parseFrontmatter(raw);
-  if (!data.title || !data.slug || !data.date || !data.category) {
-    console.warn(`Blog post '${slug}' is missing required frontmatter fields`);
-    return null;
-  }
-  const stats = readingTime(body);
-  return {
-    title: data.title as string,
-    slug: data.slug as string,
-    date: data.date as string,
-    lastModified: data.lastModified as string | undefined,
-    author: (data.author as string) || "rovonn-russell",
-    category: data.category as BlogCategory,
-    tags: (data.tags as string[]) || [],
-    excerpt: (data.excerpt as string) || "",
-    seoTitle: data.seoTitle as string | undefined,
-    metaDescription: data.metaDescription as string | undefined,
-    featuredImage: data.featuredImage as string | undefined,
-    featuredImageAlt: data.featuredImageAlt as string | undefined,
-    faq: (data.faq as BlogFAQ[] | undefined) || [],
-    published: data.published === true,
-    body,
-    readingMinutes: Math.ceil(stats.minutes),
-    readingText: stats.text,
-    wordCount: stats.words,
-  };
-}
+export const ALL_CATEGORIES: BlogCategory[] = CATEGORIES;
 
 const modules = import.meta.glob("/content/blog/*.md", {
   eager: true,
@@ -112,53 +32,105 @@ const modules = import.meta.glob("/content/blog/*.md", {
   import: "default",
 }) as Record<string, string>;
 
-const allPosts: BlogPost[] = Object.entries(modules)
-  .map(([path, raw]) => {
-    const fileSlug = path.split("/").pop()?.replace(/\.md$/, "") ?? "";
-    return buildPost(fileSlug, raw);
-  })
-  .filter((p): p is BlogPost => p !== null)
-  .sort((a, b) => (a.date < b.date ? 1 : -1));
+const allPosts: BlogPost[] = sortNewestFirst(
+  Object.entries(modules)
+    .map(([path, raw]) => {
+      const fileSlug = path.split("/").pop()?.replace(/\.md$/, "") ?? "";
+      if (isTemplateFile(fileSlug)) return null;
+      const { data, body, error } = parseMarkdownFile(raw);
+      const { post, errors } = normalizePost(fileSlug, data, body);
+      if (error || errors.length > 0) {
+        console.warn(`[blog] Skipping ${fileSlug}.md: ${[error, ...errors].filter(Boolean).join("; ")}`);
+        return null;
+      }
+      return post;
+    })
+    .filter((post): post is BlogPost => post !== null),
+);
 
-const publishedPosts = allPosts.filter((p) => p.published);
+const publishedPosts = allPosts.filter((post) => post.published);
 
 export function getAllPosts(): BlogPost[] {
   return publishedPosts;
 }
+
 export function getAllPostsIncludingDrafts(): BlogPost[] {
   return allPosts;
 }
+
+/** Published posts everywhere; drafts too, but only in the dev preview. */
 export function getPostBySlug(slug: string): BlogPost | undefined {
-  return publishedPosts.find((p) => p.slug === slug);
+  const post = allPosts.find((item) => item.slug === slug);
+  if (!post) return undefined;
+  if (post.published) return post;
+  return import.meta.env.DEV ? post : undefined;
 }
+
 export function getPostsByCategory(category: BlogCategory): BlogPost[] {
-  return publishedPosts.filter((p) => p.category === category);
+  return publishedPosts.filter((post) => post.category === category);
 }
+
+export function getPostsByTag(tag: string): BlogPost[] {
+  const wanted = toTagSlug(tag);
+  return publishedPosts.filter((post) => post.tags.some((item) => toTagSlug(item) === wanted));
+}
+
+/** Tags in use on published posts, most used first. */
+export function getAllTags(): { tag: string; slug: string; count: number }[] {
+  const counts = new Map<string, { tag: string; count: number }>();
+  for (const post of publishedPosts) {
+    for (const tag of post.tags) {
+      const slug = toTagSlug(tag);
+      const entry = counts.get(slug) ?? { tag, count: 0 };
+      entry.count += 1;
+      counts.set(slug, entry);
+    }
+  }
+  return [...counts.entries()]
+    .map(([slug, { tag, count }]) => ({ tag, slug, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
 export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
-  const current = publishedPosts.find((p) => p.slug === slug);
+  const current = allPosts.find((post) => post.slug === slug);
   if (!current) return [];
-  const sameCategory = publishedPosts.filter((p) => p.slug !== slug && p.category === current.category);
-  if (sameCategory.length >= limit) return sameCategory.slice(0, limit);
-  const others = publishedPosts.filter((p) => p.slug !== slug && p.category !== current.category);
-  return [...sameCategory, ...others].slice(0, limit);
+  const others = publishedPosts.filter((post) => post.slug !== slug);
+  const sharedTags = (post: BlogPost) => post.tags.filter((tag) => current.tags.includes(tag)).length;
+  return [...others]
+    .sort((a, b) => Number(b.category === current.category) - Number(a.category === current.category) || sharedTags(b) - sharedTags(a))
+    .slice(0, limit);
 }
+
 export function getCategoryCounts(): Record<BlogCategory, number> {
-  const counts = Object.fromEntries(ALL_CATEGORIES.map((c) => [c, 0])) as Record<BlogCategory, number>;
+  const counts = Object.fromEntries(ALL_CATEGORIES.map((category) => [category, 0])) as Record<BlogCategory, number>;
   for (const post of publishedPosts) counts[post.category] = (counts[post.category] || 0) + 1;
   return counts;
 }
+
 export function categorySlug(category: BlogCategory): string {
-  return category
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/\//g, "-")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return toCategorySlug(category);
 }
+
+export function tagSlug(tag: string): string {
+  return toTagSlug(tag);
+}
+
 export function categoryFromSlug(slug: string): BlogCategory | undefined {
-  return ALL_CATEGORIES.find((c) => categorySlug(c) === slug);
+  return ALL_CATEGORIES.find((category) => categorySlug(category) === slug);
 }
+
+export function ctaFor(post: BlogPost): CtaInfo {
+  return CTAS[post.cta] ?? CTAS.snapshot;
+}
+
+/** "January 5, 2027", read as a calendar day so it never shifts with the reader's time zone. */
 export function formatPostDate(date: string): string {
-  const d = new Date(date);
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const [year, month, day] = date.split("-").map(Number);
+  if (!year || !month || !day) return date;
+  return new Date(Date.UTC(year, month - 1, day, 12)).toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }

@@ -12,6 +12,7 @@ const servicesDropdown = [
 ];
 
 const resourcesDropdown = [
+  { href: "/blog", label: "Blog" },
   { href: "/research", label: "Research" },
   { href: "/nonprofit-growth-study", label: "Nonprofit Growth Study" },
 ];
