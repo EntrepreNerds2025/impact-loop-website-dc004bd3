@@ -57,6 +57,8 @@ None of this is legal advice. Use your own policies and, where you need it, a la
 
 Three short clips is a sensible starting point. Each one does a different job.
 
+![Three clips, three jobs: a person in their own words, the community in the room, and what it is all for](/blog/inline/event-recap-video-turn-footage-into-three-story-clips-1.jpg)
+
 1. **A person in their own words.** One person, one idea, a few sentences. This is usually the strongest clip. Let them finish the thought.
 2. **The community in the room.** A moment that shows people together: a welcome, a round of applause, a conversation. It gives viewers a sense of the place.
 3. **What it is all for.** A moment that connects the event to the work. A speaker explaining what changed, or what the next step is.

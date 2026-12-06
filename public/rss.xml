@@ -6,6 +6,30 @@
     <atom:link href="https://impactloop.ca/rss.xml" rel="self" type="application/rss+xml" />
     <description>Storytelling, strategy, and practical AI for nonprofits, foundations, and CSR teams. ADAPT cycles in motion, written by Rovonn Russell.</description>
     <language>en-ca</language>
-
+    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Outputs vs Outcomes: How to Tell the Story Part of Your AGM and Funder Reports</title>
+      <link>https://impactloop.ca/blog/outputs-vs-outcomes-story-for-agm-and-funder-reports</link>
+      <guid isPermaLink="true">https://impactloop.ca/blog/outputs-vs-outcomes-story-for-agm-and-funder-reports</guid>
+      <pubDate>Tue, 12 Jan 2027 12:00:00 GMT</pubDate>
+      <description>Outputs count what you did. Outcomes describe what changed. A plain guide to pairing numbers with real, consented stories in your AGM and funder reports.</description>
+      <category>Strategy</category>
+    </item>
+    <item>
+      <title>Event Recap Video: Turn One Night of Footage Into Three Short Story Clips</title>
+      <link>https://impactloop.ca/blog/event-recap-video-turn-footage-into-three-story-clips</link>
+      <guid isPermaLink="true">https://impactloop.ca/blog/event-recap-video-turn-footage-into-three-story-clips</guid>
+      <pubDate>Thu, 07 Jan 2027 12:00:00 GMT</pubDate>
+      <description>Already have footage from a gala, AGM or panel? Here is a simple way to audit it and cut three short, captioned story clips you can use for months.</description>
+      <category>Storytelling</category>
+    </item>
+    <item>
+      <title>Gala Planning Timeline: When to Book Your Film for a Spring 2027 Event</title>
+      <link>https://impactloop.ca/blog/gala-planning-timeline-when-to-book-your-gala-film</link>
+      <guid isPermaLink="true">https://impactloop.ca/blog/gala-planning-timeline-when-to-book-your-gala-film</guid>
+      <pubDate>Tue, 05 Jan 2027 12:00:00 GMT</pubDate>
+      <description>A plain gala planning timeline for nonprofits: what to decide and when, so a gala film is ready for your spring 2027 event without a last-minute scramble.</description>
+      <category>Strategy</category>
+    </item>
   </channel>
 </rss>

@@ -30,6 +30,14 @@ export interface BlogPost {
   wordCount: number;
 }
 
+export interface AuthorInfo {
+  name: string;
+  role: string;
+  bio: string;
+  image: string;
+  url: string;
+}
+
 export interface CtaInfo {
   href: string;
   label: string;
@@ -39,7 +47,7 @@ export interface CtaInfo {
 
 export declare const SITE_URL: string;
 export declare const ALL_CATEGORIES: BlogCategory[];
-export declare const AUTHORS: Record<string, string>;
+export declare const AUTHORS: Record<string, AuthorInfo>;
 export declare const CTAS: Record<BlogCta, CtaInfo>;
 export declare const DEFAULT_CTA: BlogCta;
 export declare const DESCRIPTION_MAX: number;
@@ -49,6 +57,7 @@ export declare function isTemplateFile(fileSlug: string): boolean;
 export declare function parseMarkdownFile(raw: string): { data: Record<string, unknown>; body: string; error: string | null };
 export declare function categorySlug(category: string): string;
 export declare function tagSlug(tag: string): string;
+export declare function authorInfo(author: string): AuthorInfo;
 export declare function authorName(author: string): string;
 export declare function readingStats(body: string): { words: number; minutes: number };
 export declare function normalizePost(fileSlug: string, data: Record<string, unknown>, body: string): { post: BlogPost; errors: string[] };

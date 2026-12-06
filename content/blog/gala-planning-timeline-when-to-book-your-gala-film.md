@@ -43,6 +43,8 @@ Every one of those can slip by a few days. Together, they are why we plan around
 
 ## A working timeline, counting back from event night
 
+![A timeline counting back from event night: choose the story at 10 weeks, book and confirm consent at 8 to 10 weeks, interviews and shoot at 6 to 8 weeks, first cut at 4 to 5 weeks, final cut and sign-off at 3 weeks, send the file to the venue at 2 weeks, test on site at 1 week, play it once on event night, then short clips afterward](/blog/inline/gala-planning-timeline-when-to-book-your-gala-film-1.jpg)
+
 | When | What happens |
 | --- | --- |
 | 10 weeks out | Decide what the film has to do in the room (a moment of connection, a reason to give, a thank-you). Pick the story. Name one person who approves the final film. |

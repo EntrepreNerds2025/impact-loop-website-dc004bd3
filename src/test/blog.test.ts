@@ -78,6 +78,16 @@ describe("frontmatter rules", () => {
     expect(post.featuredImage).toBe("/blog/covers/alias.jpg");
   });
 
+  it("fails on an author who is not in AUTHORS", () => {
+    const { data, body } = parseMarkdownFile(frontmatter(goodFields("who", { author: `"someone-else"` })));
+    expect(normalizePost("who", data, body).errors.join(" ")).toContain("not a known author");
+  });
+
+  it("shows the author's name, not the slug", () => {
+    const { data, body } = parseMarkdownFile(frontmatter(goodFields("named")));
+    expect(normalizePost("named", data, body).post.authorName).toBe("Rovonn Russell");
+  });
+
   it("treats draft: true or published: false as unpublished", () => {
     const draft = normalizePost("d", parseMarkdownFile(frontmatter(goodFields("d", { draft: "true", published: "true" }))).data, "").post;
     const off = normalizePost("o", parseMarkdownFile(frontmatter(goodFields("o", { draft: "false", published: "false" }))).data, "").post;
@@ -193,6 +203,9 @@ describe("prerender and RSS", () => {
       expect(html).toContain('<meta property="og:image" content="https://impactloop.ca/blog/covers/live-post.jpg" />');
       expect(html).toContain('"@type":"Article"');
       expect(html).toContain('"datePublished":"2027-01-05"');
+      expect(html).toContain('<meta name="author" content="Rovonn Russell" />');
+      expect(html).toContain('"jobTitle":"Founder & Storytelling Director, Impact Loop"');
+      expect(html).toContain('rel="author"');
       expect(html).toContain('<h2 id="a-heading">');
       expect(html).not.toContain('content="Generic"');
       expect(html).toContain('<script type="module" src="/assets/app.js"></script>');

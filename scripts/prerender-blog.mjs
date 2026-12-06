@@ -24,7 +24,7 @@ import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { loadPosts, mergeSitemap, publishedOnly } from "./lib/blog-build.mjs";
-import { ALL_CATEGORIES, CTAS, SITE_URL, categorySlug } from "../src/lib/blog-schema.mjs";
+import { ALL_CATEGORIES, CTAS, SITE_URL, authorInfo, categorySlug } from "../src/lib/blog-schema.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -59,18 +59,20 @@ export function renderMarkdown(body) {
 }
 
 /** Strip the shell's generic title, description, canonical and social tags, then add this page's own. */
-export function withHead(shell, { title, description, canonical, ogType = "website", image, jsonLd = [] }) {
+export function withHead(shell, { title, description, canonical, ogType = "website", image, author = "", jsonLd = [] }) {
   const stripped = shell
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta\s+name="description"[^>]*>\s*/gi, "")
     .replace(/<meta\s+property="og:(title|description|type|image|url)"[^>]*>\s*/gi, "")
     .replace(/<meta\s+name="twitter:(title|description|image)"[^>]*>\s*/gi, "")
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "")
+    .replace(author ? /<meta\s+name="author"[^>]*>\s*/gi : /$^/, "")
     .replace(/<!--\s*TODO: Update og:title[^>]*-->\s*/i, "");
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    ...(author ? [`<meta name="author" content="${escapeHtml(author)}" />`] : []),
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:type" content="${ogType}" />`,
@@ -92,6 +94,14 @@ export function withBody(shell, html) {
 
 const coverUrl = (post, distDir) => (post.featuredImage && existsSync(join(distDir, post.featuredImage)) ? `${SITE_URL}${post.featuredImage}` : "");
 
+function personJsonLd(author) {
+  const info = authorInfo(author);
+  const person = { "@type": "Person", name: info.name, url: `${SITE_URL}${info.url || "/about"}` };
+  if (info.role) person.jobTitle = info.role;
+  if (info.image) person.image = `${SITE_URL}${info.image}`;
+  return person;
+}
+
 export function articleJsonLd(post, image) {
   const url = `${SITE_URL}/blog/${post.slug}`;
   const article = {
@@ -101,7 +111,7 @@ export function articleJsonLd(post, image) {
     description: post.description,
     datePublished: post.date,
     dateModified: post.lastModified || post.date,
-    author: { "@type": "Person", name: post.authorName, url: `${SITE_URL}/about` },
+    author: personJsonLd(post.author),
     publisher: { "@type": "Organization", name: "Impact Loop", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.png` } },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
@@ -147,10 +157,12 @@ export function postPageHtml(post, related, image) {
 <nav aria-label="Breadcrumb"><a href="/blog">Blog</a> / <a href="/blog/category/${categorySlug(post.category)}">${escapeHtml(post.category)}</a></nav>
 <h1>${escapeHtml(post.title)}</h1>
 <p>${escapeHtml(post.excerpt)}</p>
-<p>By ${escapeHtml(post.authorName)} · <time datetime="${post.date}">${longDate(post.date)}</time> · ${post.readingMinutes} min read</p>
+<p>By <a href="${authorInfo(post.author).url || "/about"}" rel="author">${escapeHtml(post.authorName)}</a> · <time datetime="${post.date}">${longDate(post.date)}</time> · ${post.readingMinutes} min read</p>
 ${image ? `<img src="${escapeHtml(post.featuredImage)}" alt="${escapeHtml(post.featuredImageAlt)}" width="1600" height="900" />` : ""}
 <div class="il-prose">${renderMarkdown(post.body)}</div>
-${tags}${faq}
+${tags}
+<aside aria-label="About the author"><p>Written by</p><p><a href="${authorInfo(post.author).url || "/about"}" rel="author">${escapeHtml(post.authorName)}</a></p><p>${escapeHtml(authorInfo(post.author).role)}</p><p>${escapeHtml(authorInfo(post.author).bio)}</p></aside>
+${faq}
 <section><h2>${escapeHtml(cta.heading)}</h2><p>${escapeHtml(cta.body)}</p><p><a href="${cta.href}">${escapeHtml(cta.label)}</a></p></section>
 ${relatedHtml}
 <p><a href="/blog">Back to all posts</a></p>
@@ -196,7 +208,7 @@ export function prerenderBlog({ contentDir, distDir }) {
   for (const post of published) {
     const image = coverUrl(post, distDir);
     const canonical = `${SITE_URL}/blog/${post.slug}`;
-    const head = withHead(shell, { title: post.seoTitle, description: post.metaDescription, canonical, ogType: "article", image, jsonLd: articleJsonLd(post, image) });
+    const head = withHead(shell, { title: post.seoTitle, description: post.metaDescription, canonical, ogType: "article", image, author: post.authorName, jsonLd: articleJsonLd(post, image) });
     writePage(distDir, `blog/${post.slug}`, withBody(head, postPageHtml(post, relatedFor(post, published), image)));
     written.push(`/blog/${post.slug}`);
   }

@@ -40,6 +40,8 @@ Here is an illustration. This example is made up, to show the difference:
 | Output | "We ran 24 evening workshops for newcomers." |
 | Outcome | "Participants told us they felt more confident using local services, and several described taking a first step they had been putting off." |
 
+![A two-column comparison. Output, what we did: we ran 24 evening workshops for newcomers. Outcome, what changed: participants told us they felt more confident using local services. Illustrative example.](/blog/inline/outputs-vs-outcomes-story-for-agm-and-funder-reports-1.jpg)
+
 The second sentence is harder to write, because you need to have asked people, or have a way to know. That is the work. If you do not yet have outcome information, say so, and say how you plan to gather it. A funder will trust a plain "we are still learning" more than a confident claim with nothing behind it.
 
 ## The calendar behind the writing

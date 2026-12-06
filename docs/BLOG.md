@@ -22,6 +22,10 @@ A post is published only when `draft` is not `true` and `published` is not `fals
 
 Then it writes `public/rss.xml`, builds the app, and runs `scripts/prerender-blog.mjs`, which writes real HTML for `/blog`, every published post and every category (each as `<path>.html` and `<path>/index.html`) and adds published posts to `dist/sitemap.xml`. `npm test` covers the same rules.
 
+## Authors
+
+`author` must be a key in `AUTHORS` in `src/lib/blog-schema.mjs` (today: `rovonn-russell`). That entry holds the name, role, short bio, photo (`/blog/authors/<author>.jpg`, 400 x 400) and profile link used in the byline, the "Written by" box and the article data for search engines. Add a new author there before their first post; the build refuses an unknown author.
+
 ## End-of-post call to action
 
 `cta: snapshot` (the default) links to the Free Impact Snapshot at `/bookings?type=strategy`. `cta: story-cuts` links to `/impact-story-cuts` and is refused by the build until that page exists.

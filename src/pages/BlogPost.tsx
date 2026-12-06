@@ -3,11 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import { setSEO, resetSEO } from "@/lib/seo";
-import { getPostBySlug, getRelatedPosts, formatPostDate, categorySlug, ctaFor, tagSlug } from "@/lib/blog";
+import { getPostBySlug, getRelatedPosts, formatPostDate, categorySlug, ctaFor, tagSlug, authorInfo } from "@/lib/blog";
 import MarkdownContent from "@/components/blog/MarkdownContent";
 import FAQSection from "@/components/blog/FAQSection";
 import RelatedPosts from "@/components/blog/RelatedPosts";
 import CoverImage from "@/components/blog/CoverImage";
+import AuthorBox, { AuthorAvatar } from "@/components/blog/AuthorBox";
 import NotFound from "./NotFound";
 
 const SITE_URL = "https://impactloop.ca";
@@ -55,12 +56,22 @@ const BlogPost = () => {
 
             <p className="mb-8 font-serif text-xl italic leading-relaxed text-[#4b4f5c] md:text-2xl">{post.excerpt}</p>
 
-            <div className="mb-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#e6e8ef] pt-5 text-sm text-[#6b6f7a]">
-              <span className="font-semibold text-[#1f2233]">By {post.authorName}</span>
-              <span className="opacity-50">·</span>
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              <span className="opacity-50">·</span>
-              <span>{post.readingMinutes} min read</span>
+            <div className="mb-10 flex items-center gap-4 border-t border-[#e6e8ef] pt-6">
+              <AuthorAvatar author={post.author} size={48} />
+              <div className="text-sm">
+                <p>
+                  <span className="text-[#6b6f7a]">By </span>
+                  <Link to={authorInfo(post.author).url || "/about"} className="font-semibold text-[#1f2233] hover:text-[#2e44d6]">
+                    {post.authorName}
+                  </Link>
+                  {authorInfo(post.author).role && <span className="text-[#6b6f7a]">, {authorInfo(post.author).role}</span>}
+                </p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[#6b6f7a]">
+                  <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  <span className="opacity-50">·</span>
+                  <span>{post.readingMinutes} min read</span>
+                </p>
+              </div>
             </div>
           </div>
 
@@ -85,6 +96,8 @@ const BlogPost = () => {
                 ))}
               </ul>
             )}
+
+            <AuthorBox author={post.author} />
 
             <FAQSection faqs={post.faq || []} />
 

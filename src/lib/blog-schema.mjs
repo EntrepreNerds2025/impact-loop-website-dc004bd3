@@ -17,8 +17,15 @@ export const SITE_URL = "https://impactloop.ca";
 
 export const ALL_CATEGORIES = ["Storytelling", "Strategy", "AI for Impact", "Case Study", "Industry Insight"];
 
+/** Authors a post may name in `author`. Bio facts come from the About page. */
 export const AUTHORS = {
-  "rovonn-russell": "Rovonn Russell",
+  "rovonn-russell": {
+    name: "Rovonn Russell",
+    role: "Founder & Storytelling Director, Impact Loop",
+    bio: "Rovonn Russell founded Impact Loop after more than a decade in documentary filmmaking and organizational communications. He works with healthcare, community, corporate and faith-based organizations across Canada and internationally, and every client works with him directly.",
+    image: "/blog/authors/rovonn-russell.jpg",
+    url: "/about",
+  },
 };
 
 export const CTAS = {
@@ -82,11 +89,18 @@ export function tagSlug(tag) {
   return categorySlug(tag);
 }
 
-export function authorName(author) {
-  return AUTHORS[author] ?? String(author || "")
+export function authorInfo(author) {
+  const known = AUTHORS[author];
+  if (known) return known;
+  const name = String(author || "")
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+  return { name, role: "", bio: "", image: "", url: "" };
+}
+
+export function authorName(author) {
+  return authorInfo(author).name;
 }
 
 export function readingStats(body) {
@@ -119,6 +133,7 @@ export function normalizePost(fileSlug, data, body) {
   if (!description) errors.push("a description is missing (description, metaDescription or excerpt)");
   else if (description.length > DESCRIPTION_MAX) errors.push(`${descriptionField} is ${description.length} characters; the limit is ${DESCRIPTION_MAX}`);
   if (!text(data.author)) errors.push("author is missing");
+  else if (!(text(data.author) in AUTHORS)) errors.push(`author "${text(data.author)}" is not a known author (${Object.keys(AUTHORS).join(", ")}); add them to AUTHORS in src/lib/blog-schema.mjs`);
   if (tags.length === 0) errors.push("tags are missing (at least one)");
   if (!text(data.category)) errors.push("category is missing");
   else if (!ALL_CATEGORIES.includes(text(data.category))) errors.push(`category "${text(data.category)}" must be one of: ${ALL_CATEGORIES.join(", ")}`);

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { BlogPost, formatPostDate, categorySlug } from "@/lib/blog";
 import CoverImage from "./CoverImage";
+import { AuthorAvatar } from "./AuthorBox";
 
 interface PostCardProps {
   post: BlogPost;
@@ -47,7 +48,10 @@ export const PostCard = ({ post, variant = "default", eager = false }: PostCardP
         </h2>
         {!isCompact && <p className={isLead ? "leading-relaxed text-[#4b4f5c] md:text-lg" : "leading-relaxed text-[#6b6f7a]"}>{post.excerpt}</p>}
         <div className={`${isLead ? "" : "mt-auto"} flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-sm text-[#6b6f7a]`}>
-          <span className="font-medium text-[#1f2233]">{post.authorName}</span>
+          <span className="inline-flex items-center gap-2 font-medium text-[#1f2233]">
+            <AuthorAvatar author={post.author} size={28} />
+            {post.authorName}
+          </span>
           <span>{formatPostDate(post.date)}</span>
           {!isCompact && (
             <span className="ml-auto inline-flex items-center gap-1 font-semibold text-[#6e3acb]" aria-hidden="true">

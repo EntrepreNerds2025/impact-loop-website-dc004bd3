@@ -11,6 +11,7 @@
 import {
   ALL_CATEGORIES as CATEGORIES,
   CTAS,
+  authorInfo,
   POSTS_PER_PAGE,
   categorySlug as toCategorySlug,
   isTemplateFile,
@@ -19,10 +20,10 @@ import {
   sortNewestFirst,
   tagSlug as toTagSlug,
 } from "./blog-schema.mjs";
-import type { BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo } from "./blog-schema.mjs";
+import type { AuthorInfo, BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo } from "./blog-schema.mjs";
 
-export type { BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo };
-export { POSTS_PER_PAGE };
+export type { AuthorInfo, BlogCategory, BlogCta, BlogFAQ, BlogPost, CtaInfo };
+export { POSTS_PER_PAGE, authorInfo };
 
 export const ALL_CATEGORIES: BlogCategory[] = CATEGORIES;
 
