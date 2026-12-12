@@ -1,3 +1,5 @@
+import { getCaseStudy } from "@/data/caseStudies";
+import { blackCreekPhotos } from "@/data/blackCreekPhotos";
 import { useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -69,11 +71,6 @@ const FEATURED_PHOTO_BASENAME = "dsc06165";
 const toBaseNameFromPath = (filePath: string) =>
   filePath.split("/").pop()?.replace(/\.[^/.]+$/, "") ?? "";
 
-const toTitleFromPath = (filePath: string) => {
-  const fileName = toBaseNameFromPath(filePath);
-  return fileName.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
-};
-
 const seededShuffle = <T,>(items: T[]) => {
   const result = [...items];
   let seed = 20260217;
@@ -110,7 +107,7 @@ const orderedPhotoEntries = [
 const uploadedPhotoItems: MediaItem[] = orderedPhotoEntries.map(([filePath, module], index) => ({
     type: "photo",
     src: module.default,
-    title: toTitleFromPath(filePath) || `Event Photo ${index + 1}`,
+    title: blackCreekPhotos[toBaseNameFromPath(filePath)] ?? `Black History Month photo ${index + 1}`,
   }));
 
 const photoItems: MediaItem[] =
@@ -143,15 +140,8 @@ const spotlights = [
   { name: "Ella Charles Cuisine", contribution: "Led the Community Cooking Workshop, teaching, feeding, and equipping participants", outcome: "Participants left with meals, recipes, and supplies to take home" },
 ];
 
-/* ─── Outcomes (dummy) ─── */
-const outcomes = [
-  { value: "120+", label: "Community Members Reached" },
-  { value: "3", label: "Events Hosted" },
-  { value: "4", label: "Community Partners" },
-  { value: "100+", label: "Photos Captured" },
-  { value: "6", label: "Video Stories" },
-  { value: "50+", label: "Meals Shared" },
-];
+// Use the same published outcomes for the case study, hub and PDF preview.
+const outcomes = getCaseStudy("black-creek-bhm")?.theResult.outcomes ?? [];
 
 /* ─── Events ─── */
 const events = [
@@ -407,7 +397,7 @@ const HubBlackCreekBHM = () => {
                     {zipping ? `Zipping… ${zipProgress}%` : `Download All (${photoItems.length})`}
                   </button>
                 </div>
-                <p className="text-white/40 text-sm text-center sm:text-left mb-12">Drop photos into <code>src/assets/hub/black-creek-bhm/photos</code> and they will auto-appear here.</p>
+                <p className="text-white/75 text-sm text-center sm:text-left mb-12">Explore the vision board workshop, community kitchen and Black History Month gathering.</p>
                 <div className="columns-1 sm:columns-2 lg:columns-3 [column-gap:1rem]">
                   {visiblePhotos.map((photo, i) => (
                     <div
@@ -431,8 +421,8 @@ const HubBlackCreekBHM = () => {
                       {/* Download overlay */}
                       <button
                         onClick={(e) => { e.stopPropagation(); downloadSinglePhoto(photo.src, photo.title); }}
-                        className="absolute top-2 right-2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                        aria-label="Download photo"
+                        className="absolute top-2 right-2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 z-10"
+                        aria-label={`Download photo ${i + 1}`}
                         title="Download photo"
                       >
                         <Download size={14} className="text-white" />

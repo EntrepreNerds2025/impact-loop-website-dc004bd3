@@ -566,8 +566,8 @@ const CaseStudy = () => {
           <p className="text-white/80 max-w-2xl mx-auto mb-8">
             Every film in our portfolio started with a conversation about what needed to be proven, to whom, and why it mattered. Book a call to have that conversation about your organization.
           </p>
-          <Link to="/bookings" className="btn-secondary">
-            Book a Discovery Call
+          <Link to="/bookings?type=story-capture" className="btn-secondary !border-white !text-white hover:!bg-white hover:!text-impact-dark">
+            Book a Story Capture Call
           </Link>
         </div>
       </section>

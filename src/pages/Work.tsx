@@ -399,7 +399,7 @@ const ProjectRow = ({
           </Link>
         )}
         <Link
-          to="/bookings"
+          to="/bookings?type=story-capture"
           className="inline-flex items-center gap-2 text-white/50 hover:text-white transition-colors duration-300 text-sm font-medium"
         >
           Get a film like this
@@ -529,8 +529,8 @@ const Work = () => {
           <p className="text-white/80 max-w-2xl mx-auto mb-8">
             Every film in this portfolio started with a conversation about what needed to be proven, to whom, and why it mattered. Book a call to have that conversation about your organization.
           </p>
-          <a href="/bookings" className="btn-secondary">
-            Book a Discovery Call
+          <a href="/bookings?type=story-capture" className="btn-secondary !border-white !text-white hover:!bg-white hover:!text-impact-dark">
+            Book a Story Capture Call
           </a>
         </div>
       </section>

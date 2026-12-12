@@ -1,6 +1,7 @@
-const DEFAULT_TITLE = "Impact Loop, Cinematic Storytelling for Nonprofits & Changemakers";
+const DEFAULT_TITLE = "Impact Loop | Documentary Films & Impact Reporting";
 const DEFAULT_DESCRIPTION =
-  "Impact Loop designs storytelling systems that protect human stories in an AI-saturated world.";
+  "Toronto-based Impact Loop helps nonprofits and their partners show what changed through documentary films, firsthand accounts and reports for funders.";
+const DEFAULT_IMAGE = "https://impactloop.ca/images/impact-loop-social.jpg";
 
 function setOrCreateMeta(property: string, content: string, isOg = false) {
   const attr = isOg ? "property" : "name";
@@ -37,7 +38,10 @@ export function setSEO({
   setOrCreateMeta("og:title", ogTitle || title || DEFAULT_TITLE, true);
   setOrCreateMeta("og:description", ogDescription || description || DEFAULT_DESCRIPTION, true);
   setOrCreateMeta("og:type", ogType, true);
-  if (ogImage) setOrCreateMeta("og:image", ogImage, true);
+  setOrCreateMeta("og:image", ogImage || DEFAULT_IMAGE, true);
+  setOrCreateMeta("twitter:title", ogTitle || title || DEFAULT_TITLE);
+  setOrCreateMeta("twitter:description", ogDescription || description || DEFAULT_DESCRIPTION);
+  setOrCreateMeta("twitter:image", ogImage || DEFAULT_IMAGE);
   const resolvedCanonical =
     canonical ||
     (path && typeof window !== "undefined" ? `${window.location.origin}${path}` : undefined);
@@ -53,9 +57,6 @@ export function setSEO({
 }
 
 export function resetSEO() {
-  document.title = DEFAULT_TITLE;
-  setOrCreateMeta("description", DEFAULT_DESCRIPTION);
-  setOrCreateMeta("og:title", DEFAULT_TITLE, true);
-  setOrCreateMeta("og:description", DEFAULT_DESCRIPTION, true);
-  setOrCreateMeta("og:type", "website", true);
+  setSEO({ ogType: "website" });
+  document.querySelector('link[rel="canonical"]')?.remove();
 }

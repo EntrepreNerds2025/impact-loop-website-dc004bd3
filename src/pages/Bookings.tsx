@@ -228,14 +228,14 @@ const Bookings = () => {
                 </>
               ) : (
                 <>
-                  Book Your <span className="text-gradient">Impact Loop Call</span>
+                  Book Your <span className="text-gradient">{selectedCallConfig?.title ?? "Impact Loop Call"}</span>
                 </>
               )}
             </h1>
             <p className="text-white/70 text-lg leading-relaxed">
               {isSnapshot
                 ? "Forty-five minutes on how you prove impact today — what you can already show funders, where the gaps are, and your shortest path to auditable evidence. You leave with a roadmap, whether we work together or not."
-                : "Choose the starting point that matches your needs, share context, and reserve a time with real availability."}
+                : selectedCallConfig?.description ?? "Choose a call, tell us about your work and reserve a time."}
             </p>
           </motion.div>
         </div>
