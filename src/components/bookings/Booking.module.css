@@ -31,7 +31,7 @@
 .panel button[type=submit]:hover, .confirmed :global(.btn-primary):hover { background: #343345; }
 .edit { color: #33324f; gap: 9px; margin: 18px 24px; font-weight: 600; }
 .contact { border-top: var(--rule); padding: 32px 0; color: #bdbcc6; }
-.contact a { color: white; border-bottom: 1px solid; }
+.contact a { display: inline-block; padding-block: 6px; color: white; border-bottom: 1px solid; }
 @media (max-width: 860px) {
   .booking { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 34px 0; }
   .host { display: none; }

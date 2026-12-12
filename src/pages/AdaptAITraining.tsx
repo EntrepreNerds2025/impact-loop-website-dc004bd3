@@ -490,7 +490,7 @@ const AdaptAITraining = () => {
               <h2 className="font-serif text-3xl font-bold md:text-5xl">A practical loop for real teams doing real work.</h2>
             </div>
 
-            <div className="relative mx-auto hidden h-[760px] max-w-5xl md:block">
+            <div className="relative mx-auto hidden h-[760px] max-w-5xl lg:block">
               <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c0bcff]/25" />
               <div className="absolute left-1/2 top-1/2 flex h-52 w-52 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] p-6 text-center shadow-2xl backdrop-blur-md">
                 <p className="font-serif text-xl font-bold leading-snug">More Capacity. Better Communication. Greater Impact.</p>
@@ -500,10 +500,10 @@ const AdaptAITraining = () => {
                 // Pentagon positions (top, right, lower-right, lower-left, left) as % of container
                 const positions = [
                   { top: "4%", left: "50%" },
-                  { top: "38%", left: "92%" },
+                  { top: "38%", left: "87%" },
                   { top: "92%", left: "72%" },
                   { top: "92%", left: "28%" },
-                  { top: "38%", left: "8%" },
+                  { top: "38%", left: "13%" },
                 ];
                 const pos = positions[index];
                 return (
@@ -511,6 +511,7 @@ const AdaptAITraining = () => {
                     key={`${step.letter}-${step.title}`}
                     type="button"
                     onClick={() => setActiveStep(index)}
+                    aria-pressed={activeStep === index}
                     style={{ top: pos.top, left: pos.left, transform: "translate(-50%, -50%)" }}
                     className={`absolute w-60 rounded-lg border p-5 text-left transition-all ${
                       activeStep === index
@@ -530,8 +531,8 @@ const AdaptAITraining = () => {
               })}
             </div>
 
-            <div className="grid gap-4 md:hidden">
-              <div className="rounded-lg border border-white/10 bg-white/8 p-6 text-center">
+            <div className="grid gap-4 md:grid-cols-2 lg:hidden">
+              <div className="rounded-lg border border-white/10 bg-white/8 p-6 text-center md:col-span-2">
                 <p className="font-serif text-2xl font-bold">More Capacity. Better Communication. Greater Impact.</p>
               </div>
               {frameworkSteps.map((step, index) => (
@@ -539,6 +540,7 @@ const AdaptAITraining = () => {
                   key={step.title}
                   type="button"
                   onClick={() => setActiveStep(index)}
+                  aria-pressed={activeStep === index}
                   className={`rounded-lg border p-5 text-left transition ${activeStep === index ? "border-[#c0bcff] bg-[#c0bcff] text-[#101116]" : "border-white/12 bg-white/8 text-white"}`}
                 >
                   <span className="text-xs font-bold uppercase">Step {index + 1}</span>
@@ -552,9 +554,9 @@ const AdaptAITraining = () => {
 
         <section id="adapt-score" className="scroll-mt-28 bg-gradient-to-b from-[#f7f6f1] to-[#efedfc] py-20 md:py-28">
           <div className="container mx-auto px-6">
-            <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
               <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="lg:sticky lg:top-28">
-                <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Lead magnet</p>
+                <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Team self-assessment</p>
                 <h2 className="font-serif text-3xl font-bold leading-tight md:text-5xl">Get your ADAPT Readiness Score.</h2>
                 <p className="mt-5 text-base leading-relaxed text-[#534f5e]">
                   Answer ten practical questions and see where your team sits today: behind but ready, exploring, building, or advanced.
@@ -584,7 +586,7 @@ const AdaptAITraining = () => {
                 {!completed && quizStep === 0 && (
                   <div>
                     <h3 className="font-serif text-3xl font-bold text-[#101116]">First, tell us who this score is for.</h3>
-                    <div className="mt-6 grid gap-4 md:grid-cols-2">
+                    <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                       <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Name" placeholder="Name" value={leadInfo.name} onChange={(e) => updateLead("name", e.target.value)} />
                       <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Email" placeholder="Email" type="email" value={leadInfo.email} onChange={(e) => updateLead("email", e.target.value)} />
                       <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Organization" placeholder="Organization" value={leadInfo.organization} onChange={(e) => updateLead("organization", e.target.value)} />
@@ -687,7 +689,7 @@ const AdaptAITraining = () => {
               <div className="space-y-8">
                 <div>
                   <h3 className="font-serif text-3xl font-bold">What we help with</h3>
-                  <div className="mt-6 grid gap-4 md:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                     {advisoryHelp.map((item, index) => (
                       <motion.article
                         key={item.title}

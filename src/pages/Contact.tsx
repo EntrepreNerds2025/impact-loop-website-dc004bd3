@@ -156,7 +156,7 @@ const Contact = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="lg:col-span-3"
             >
-              <form onSubmit={handleSubmit} className="bg-background rounded-xl p-8 md:p-10 shadow-sm space-y-6">
+              <form onSubmit={handleSubmit} className="bg-background rounded-xl p-5 sm:p-8 md:p-10 shadow-sm space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
@@ -170,7 +170,7 @@ const Contact = () => {
                       maxLength={100}
                       value={form.name}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
+                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
                       placeholder="Your name"
                     />
                   </div>
@@ -186,7 +186,7 @@ const Contact = () => {
                       maxLength={255}
                       value={form.email}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
+                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
                       placeholder="you@example.com"
                     />
                   </div>
@@ -203,7 +203,7 @@ const Contact = () => {
                     maxLength={150}
                     value={form.organization}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
+                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
                     placeholder="Your organization (optional)"
                   />
                 </div>
@@ -218,7 +218,7 @@ const Contact = () => {
                     required
                     value={form.service_interest}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
+                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
                   >
                     <option value="" disabled>Select a service</option>
                     {serviceOptions.map((opt) => (
@@ -239,7 +239,7 @@ const Contact = () => {
                     rows={5}
                     value={form.message}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition resize-none"
+                    className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition resize-none"
                     placeholder="Tell us about your project or inquiry..."
                   />
                 </div>
@@ -273,14 +273,14 @@ const Contact = () => {
                 <div className="space-y-4">
                   <a
                     href="mailto:rovonn@impactloop.ca"
-                    className="flex items-center gap-3 text-muted-foreground hover:text-foreground text-sm transition-colors"
+                    className="flex min-h-11 items-center gap-3 text-muted-foreground hover:text-foreground text-sm transition-colors"
                   >
                     <Mail className="w-5 h-5 text-primary" />
                     rovonn@impactloop.ca
                   </a>
                   <a
                     href="tel:+16478329775"
-                    className="flex items-center gap-3 text-muted-foreground hover:text-foreground text-sm transition-colors"
+                    className="flex min-h-11 items-center gap-3 text-muted-foreground hover:text-foreground text-sm transition-colors"
                   >
                     <Phone className="w-5 h-5 text-primary" />
                     (647) 832-9775
@@ -301,7 +301,7 @@ const Contact = () => {
                 </p>
                 <a
                   href="/bookings"
-                  className="inline-flex items-center gap-2 text-primary hover:text-secondary transition-colors font-medium text-sm"
+                  className="inline-flex min-h-11 items-center gap-2 text-primary hover:text-secondary transition-colors font-medium text-sm"
                 >
                   Book a Story Call →
                 </a>

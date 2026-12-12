@@ -43,6 +43,21 @@ describe("Impact Loop homepage", () => {
     }
   });
 
+  it("changes films for a horizontal swipe and keeps the current film during a vertical scroll", () => {
+    openHomepage();
+    const hero = screen.getByLabelText("Featured films");
+    function gesture(clientX: number, clientY: number) {
+      fireEvent.touchStart(hero, { touches: [{ clientX: 200, clientY: 300 }] });
+      fireEvent.touchEnd(hero, { changedTouches: [{ clientX, clientY }] });
+    }
+    gesture(115, 80);
+    expect(screen.getByRole("button", { name: "Show Black Creek", pressed: true })).toBeVisible();
+    gesture(44, 290);
+    expect(screen.getByRole("button", { name: "Show EmployNext", pressed: true })).toBeVisible();
+    gesture(315, 312);
+    expect(screen.getByRole("button", { name: "Show Black Creek", pressed: true })).toBeVisible();
+  });
+
   it("links to the right call type and keeps the generic chooser", () => {
     openHomepage();
     expect(screen.getByRole("link", { name: /Story Capture Call/ })).toHaveAttribute("href", "/bookings?type=story-capture");

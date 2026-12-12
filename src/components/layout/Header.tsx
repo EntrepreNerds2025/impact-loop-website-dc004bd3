@@ -168,6 +168,7 @@ const Header = () => {
     <>
       <button
         onClick={() => setOpen(!isOpen)}
+        aria-expanded={isOpen}
         className="flex items-center justify-between text-lg font-medium py-2 text-foreground/60 hover:text-foreground w-full text-left"
       >
         {label}
@@ -221,7 +222,7 @@ const Header = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden xl:flex items-center gap-8">
           <Link to="/" className={navLinkClass(location.pathname === "/")}>Home</Link>
           <Link to="/impact-standard" className={navLinkClass(location.pathname === "/impact-standard")}>
             The Standard
@@ -268,11 +269,12 @@ const Header = () => {
 
         {/* Mobile Menu Button */}
         <button
-          className={`md:hidden p-2 transition-colors duration-300 ${
+          className={`xl:hidden p-2.5 transition-colors duration-300 ${
             isScrolled ? "text-foreground" : "text-white"
           }`}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -285,7 +287,7 @@ const Header = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-background/98 backdrop-blur-md"
+            className="xl:hidden max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-background backdrop-blur-md"
           >
             <nav className="container mx-auto px-6 py-6 flex flex-col gap-1">
               <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="text-lg font-medium py-2 text-foreground/60 hover:text-foreground">Home</Link>

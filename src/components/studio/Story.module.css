@@ -97,6 +97,9 @@
 @keyframes originImage { to { transform:translateY(10%) scale(1.08); } }
 .guide { color:var(--ink); background:var(--paper); --primary:249 43% 41%; --primary-foreground:0 0% 100%; }
 .guide section { scroll-margin-top:64px; }
+@media (max-width:1024px), (pointer:coarse) {
+  .guide section :is(input, textarea, select) { min-width:0; max-width:100%; font-size:16px; }
+}
 .guide section h2 { letter-spacing:-.05em; text-wrap:balance; }
 .guide section h3 { letter-spacing:-.028em; }
 .guide section button, .guide section a { text-transform:none; }

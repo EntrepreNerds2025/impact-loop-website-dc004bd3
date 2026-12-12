@@ -30,7 +30,7 @@
 .intro > img { aspect-ratio:1.08; width:100%; object-fit:cover; border-radius:12px; }
 .intro h1 { font-size:clamp(44px,5.1vw,92px); text-wrap:balance; letter-spacing:-.06em; margin:24px 0; }
 .intro details { font-size:15px; margin-top:24px; color:#dbdbe2; max-width:65ch; }
-.intro summary { cursor:pointer; }
+.intro summary { padding-block:10px; cursor:pointer; }
 .intro details p { margin:14px 0; }
 .navigation { position:sticky; top:0; z-index:25; display:flex; padding:0 5%; gap:28px; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#aaa6 transparent; color:var(--paper); background:#101116fa; border-block:var(--rule); }
 .navigation a { white-space:nowrap; display:flex; align-items:center; gap:8px; font-size:14px; min-height:60px; }

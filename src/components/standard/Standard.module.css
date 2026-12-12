@@ -22,7 +22,7 @@
 .example input { width: 100%; accent-color: #5148a5; height: 36px; cursor: pointer; }
 .help, .example details { font-size: 14px; color: #535360; }
 .example details { margin-top: 14px; }
-.example summary { color: #393280; font-weight: 600; }
+.example summary { padding-block: 12px; color: #393280; font-weight: 600; }
 .example summary, .questions summary { cursor: pointer; }
 .questions details { border-top: var(--rule); }
 .questions details:last-child { border-bottom: var(--rule); }

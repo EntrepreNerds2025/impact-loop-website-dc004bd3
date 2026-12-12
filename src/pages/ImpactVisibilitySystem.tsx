@@ -539,7 +539,7 @@ const ImpactVisibilitySystem = () => {
                       type="checkbox"
                       checked={form.interested_in_ongoing_content_support}
                       onChange={(event) => updateField("interested_in_ongoing_content_support", event.target.checked)}
-                      className="mt-1 h-4 w-4 rounded border-[#c8ad8b]"
+                      className="h-6 w-6 shrink-0 rounded border-[#c8ad8b]"
                     />
                     <span>I am interested in ongoing content support</span>
                   </label>

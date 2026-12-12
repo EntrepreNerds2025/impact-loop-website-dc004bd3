@@ -48,7 +48,7 @@ const ReadReportLink = ({ slug }: { slug: string }) => {
   const href = reportPages[slug];
   if (!href) return null;
   return (
-    <Link to={href} className="text-[hsl(var(--impact-blue))] text-xs font-semibold uppercase tracking-wider hover:underline mt-4 inline-block mr-4">
+    <Link to={href} className="text-[hsl(var(--impact-blue))] text-xs font-semibold uppercase tracking-wider hover:underline mt-4 inline-flex min-h-11 items-center mr-4">
       Read Report →
     </Link>
   );
@@ -130,7 +130,7 @@ const Research = () => {
   const onSubmit = async (values: LeadFormValues) => {
     setSubmitting(true);
     try {
-      const { error } = await supabase.from("research_leads" as any).insert({
+      const { error } = await supabase.from("research_leads").insert({
         first_name: values.first_name,
         last_name: values.last_name,
         email: values.email,
@@ -210,7 +210,7 @@ const Research = () => {
 
       {/* Lead Capture Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="w-[94vw] max-h-[90dvh] overflow-y-auto overscroll-contain rounded-lg sm:max-w-md [&_input]:text-base [&>button]:right-2 [&>button]:top-2 [&>button]:p-3.5">
           <DialogHeader>
             <DialogTitle className="font-serif text-2xl">Get the Report</DialogTitle>
             <DialogDescription>Fill in your details and we'll send it to your inbox.</DialogDescription>

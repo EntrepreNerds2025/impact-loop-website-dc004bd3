@@ -24,9 +24,9 @@ function SiteHeader() {
         <Link to="/bookings" className={styles.action}>Start a project <ArrowUpRight /></Link>
         <Sheet>
           <SheetTrigger className={styles.menu} aria-label="Open menu"><Menu /></SheetTrigger>
-          <SheetContent aria-describedby={undefined} className="overflow-y-auto">
+          <SheetContent aria-describedby={undefined} className={styles.drawer}>
             <SheetTitle>Impact Loop</SheetTitle>
-            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-6 text-lg">
+            <nav aria-label="Mobile" className="mt-6 flex flex-col text-lg">
               {links.map(link => <SheetClose asChild key={link.key}>{link}</SheetClose>)}
               <Link to="/blog">Blog</Link>
               <Link to="/research">Research</Link>

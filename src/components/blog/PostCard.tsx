@@ -25,7 +25,7 @@ export const PostCard = ({ post, variant = "default", eager = false }: PostCardP
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-wider text-[#6b6f7a]">
           <Link
             to={`/blog/category/${categorySlug(post.category)}`}
-            className="relative z-10 font-semibold text-[#6e3acb] hover:underline"
+            className="relative z-10 inline-flex min-h-8 items-center font-semibold text-[#6e3acb] hover:underline"
           >
             {post.category}
           </Link>
