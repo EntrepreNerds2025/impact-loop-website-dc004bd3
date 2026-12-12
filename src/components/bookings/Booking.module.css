@@ -50,3 +50,18 @@
   .panel select { text-overflow: ellipsis; }
   .panel button[type=submit] { width: 100%; }
 }
+
+@keyframes enter { from { opacity: 0; transform: translateY(15px); } }
+@keyframes selectStep { from { transform: scale(.78); } }
+@media (prefers-reduced-motion:no-preference) {
+  .intro, .options button, .panel, .panel > div:not([hidden]), .panel details[open] > div {
+    animation: enter .55s var(--ease) backwards;
+  }
+  .options button:nth-child(2) { animation-delay: .06s; }
+  .options button:nth-child(3) { animation-delay: .12s; }
+  .options button:nth-child(4) { animation-delay: .18s; }
+  .steps [aria-current] span { animation: selectStep .4s var(--ease); }
+  .options svg, .options strong { transition: transform .48s var(--ease), color .2s; }
+  .options button:hover svg:last-child { transform: translate(3px,-4px); }
+  .options button:hover svg:first-child { transform: scale(1.15); }
+}

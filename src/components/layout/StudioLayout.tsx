@@ -39,9 +39,9 @@ function SiteHeader() {
   );
 }
 
-export default function StudioLayout({ children }: { children: ReactNode }) {
+export default function StudioLayout({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-immersive={immersive || undefined}>
       <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
       <SiteHeader />
       <main id="main">{children}</main>

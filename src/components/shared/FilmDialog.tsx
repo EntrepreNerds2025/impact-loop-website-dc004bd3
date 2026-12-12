@@ -14,14 +14,16 @@ interface FilmDialogProps {
   slug?: string;
   hubLink?: string;
   featured?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export default function FilmDialog({
-  children, title, category, description, vimeoId, slug, hubLink, featured,
+  children, title, category, description, vimeoId, slug, hubLink, featured, onOpenChange,
 }: FilmDialogProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   return (
     <Dialog onOpenChange={(open) => {
+      onOpenChange?.(open);
       if (open) trackEvent(featured ? "featured_film_open" : "film_open", { vimeoId, slug });
     }}>
       <DialogTrigger asChild>{children}</DialogTrigger>

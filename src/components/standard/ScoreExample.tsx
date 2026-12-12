@@ -41,7 +41,7 @@ export default function ScoreExample() {
         <button onClick={() => { setDirection("Growth"); setRating(5); }}><RotateCcw size={14} /> Reset</button>
       </div>
       <div className={s.score}>
-        <output aria-label="Service score" aria-live="polite">{score}<small> / 100</small></output>
+        <output aria-label="Service score" aria-live="polite"><b key={score}>{score}</b><small> / 100</small></output>
         <span>5 observations<br />Developing evidence</span>
       </div>
       <div className={s.bar}><span style={{ width: score + "%" }} /></div>
@@ -53,7 +53,7 @@ export default function ScoreExample() {
           ))}
         </div>
       </fieldset>
-      <p className={s.note}>“{notes[direction]}”</p>
+      <p className={s.note} key={direction}>“{notes[direction]}”</p>
       <label htmlFor="rating">Staff rating <b>{direction === "Setback" ? "Fixed at 1" : rating + " of 5"}</b></label>
       <input type="range" min="1" max="5" step="1" value={direction === "Setback" ? 1 : rating}
         onChange={e => setRating(Number(e.currentTarget.value))} disabled={direction === "Setback"} id="rating" />

@@ -71,7 +71,7 @@ export default function Work() {
           ))}
           <span role="status">{filtered.length} films</span>
         </div>
-        <div className={s.library}>
+        <div key={selected} className={s.library}>
           {filtered.map((film, index) => <FilmCard key={film.id} film={film} eager={index < 2} />)}
         </div>
       </div>

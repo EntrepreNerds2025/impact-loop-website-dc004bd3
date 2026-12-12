@@ -38,3 +38,18 @@
   .score span { font-size: 12px; }
   .topline span { font-size: 10px; }
 }
+
+.score b { display: inline-block; font-weight: inherit; font-variant-numeric: tabular-nums; }
+@keyframes settle { from { transform: translateY(18px); opacity: 0; } }
+@keyframes digit { from { transform: translateY(.13em); opacity: .5; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion:no-preference) {
+  .example { animation: settle .72s var(--ease) .12s backwards; }
+  .bar span { transition: width .58s var(--ease); transform-origin: left; animation: fill 1.2s var(--ease) .2s backwards; }
+  .score b { animation: digit .32s var(--ease); }
+  .note { animation: settle .4s var(--ease); }
+  .buttons button { transition: color .2s, background .23s; }
+  .topline svg { transition: transform .5s var(--ease); }
+  .topline button:hover svg { transform: rotate(-80deg); }
+  .questions details[open] p { animation: settle .38s var(--ease); }
+}

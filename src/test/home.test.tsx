@@ -60,3 +60,60 @@ describe("Impact Loop homepage", () => {
     }
   });
 });
+
+describe("Homepage motion", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function simulateScreen(reduce = false, mobile = false) {
+    const matchMedia = window.matchMedia;
+    vi.spyOn(window, "matchMedia").mockImplementation(query => ({
+      ...matchMedia(query),
+      matches: query.includes("prefers-reduced-motion") ? reduce : mobile,
+    }));
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(private notify: IntersectionObserverCallback) {}
+      observe(target: Element) {
+        // The canvas is further down the page, outside the initial viewport.
+        this.notify([{ target, isIntersecting: target.tagName === "SECTION" } as IntersectionObserverEntry],
+          this as unknown as IntersectionObserver);
+      }
+      disconnect() {}
+    });
+    return vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  }
+
+  it("keeps clips out of reduced motion while preserving film selection", () => {
+    const play = simulateScreen(true);
+    openHomepage();
+    fireEvent.click(screen.getByRole("button", { name: "Next film" }));
+    expect(screen.getByRole("button", { name: /Watch Youth Trades/ })).toBeVisible();
+    expect(document.querySelector("video")).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("uses the mobile edit and respects pause when switching projects", () => {
+    const play = simulateScreen(false, true);
+    openHomepage();
+    expect(document.querySelector("video")).toHaveAttribute("src", featuredStories[0].mobileClip);
+    expect(play).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Pause preview" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show CAFCAN" }));
+    expect(document.querySelector("video")).not.toHaveAttribute("src");
+    fireEvent.click(screen.getByRole("button", { name: "Resume preview" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", featuredStories[2].mobileClip);
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to the still on failure and allows the next preview to play", () => {
+    simulateScreen();
+    openHomepage();
+    fireEvent.error(document.querySelector("video")!);
+    expect(document.querySelector("video")).toBeNull();
+    expect(screen.getByRole("button", { name: /Watch Black History Month/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Next film" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", featuredStories[1].clip);
+  });
+});

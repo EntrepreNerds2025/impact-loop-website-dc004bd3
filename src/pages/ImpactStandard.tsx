@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import LoopArtwork from "@/components/shared/LoopArtwork";
 import StudioLayout from "@/components/layout/StudioLayout";
 import ScoreExample from "@/components/standard/ScoreExample";
 import { resetSEO, setSEO } from "@/lib/seo";
@@ -93,6 +94,7 @@ export default function ImpactStandard() {
             <p className={ui.eyebrow}>Published methodology</p>
             <h2>How to read the evidence</h2>
             <Link className={ui.underline} to="/impact-standard/spec">Read the specification, v1.0 <ArrowUpRight /></Link>
+            <LoopArtwork />
           </div>
           <div className={s.questions}>
             {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
