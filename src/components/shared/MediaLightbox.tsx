@@ -1,11 +1,14 @@
-import { useEffect, useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { motion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Download, ExternalLink } from "lucide-react";
+import { downloadSinglePhoto } from "@/components/hub/downloads";
 
 export interface MediaItem {
   type: "video" | "photo";
   /** Vimeo ID for videos, URL for photos */
   src: string;
+  thumb?: string;
   title?: string;
   caption?: string;
 }
@@ -17,180 +20,91 @@ interface MediaLightboxProps {
   onNavigate: (index: number) => void;
 }
 
-const downloadPhoto = async (src: string, title?: string) => {
-  try {
-    const response = await fetch(src);
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = title ? `${title.replace(/[^a-zA-Z0-9-_ ]/g, "")}.jpg` : "photo.jpg";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch {
-    // Fallback: open in new tab
-    window.open(src, "_blank");
-  }
-};
+const control = "w-12 h-12 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors disabled:opacity-30";
 
-const MediaLightbox = ({ items, currentIndex, onClose, onNavigate }: MediaLightboxProps) => {
-  const isOpen = currentIndex !== null;
-  const item = currentIndex !== null ? items[currentIndex] : null;
-  const hasPrev = currentIndex !== null && currentIndex > 0;
-  const hasNext = currentIndex !== null && currentIndex < items.length - 1;
+export default function MediaLightbox({ items, currentIndex, onClose, onNavigate }: MediaLightboxProps) {
   const [downloading, setDownloading] = useState(false);
-
-  const goPrev = useCallback(() => {
-    if (hasPrev && currentIndex !== null) onNavigate(currentIndex - 1);
-  }, [hasPrev, currentIndex, onNavigate]);
-
-  const goNext = useCallback(() => {
-    if (hasNext && currentIndex !== null) onNavigate(currentIndex + 1);
-  }, [hasNext, currentIndex, onNavigate]);
-
-  const handleDownload = useCallback(async () => {
-    if (!item) return;
-    if (item.type === "video") {
-      window.open(`https://vimeo.com/${item.src}`, "_blank");
-    } else {
-      setDownloading(true);
-      await downloadPhoto(item.src, item.title);
-      setDownloading(false);
-    }
-  }, [item]);
+  const touch = useRef<{ x: number; y: number }>();
+  const opener = useRef<HTMLElement | null>(null);
+  const item = currentIndex !== null ? items[currentIndex] : undefined;
+  const group = item ? items.flatMap((entry, i) => entry.type === item.type ? [i] : []) : [];
+  const position = currentIndex === null ? -1 : group.indexOf(currentIndex);
+  const previous = group[position - 1] ?? null;
+  const next = group[position + 1] ?? null;
 
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") goPrev();
-      if (e.key === "ArrowRight") goNext();
+    if (!item) return;
+    const navigate = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft" && previous !== null) onNavigate(previous);
+      if (event.key === "ArrowRight" && next !== null) onNavigate(next);
     };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleKey);
-      document.body.style.overflow = "hidden";
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose, goPrev, goNext]);
+    document.addEventListener("keydown", navigate);
+    return () => document.removeEventListener("keydown", navigate);
+  }, [item, previous, next, onNavigate]);
 
   return (
-    <AnimatePresence>
-      {isOpen && item && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8"
-        >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/95"
-            onClick={onClose}
-          />
-
-          {/* Top-right buttons */}
-          <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10 flex items-center gap-2">
-            <button
-              onClick={handleDownload}
-              disabled={downloading}
-              className="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-300 disabled:opacity-50"
-              aria-label={item.type === "video" ? "View on Vimeo" : "Download photo"}
-              title={item.type === "video" ? "View on Vimeo" : "Download photo"}
-            >
+    <Dialog.Root open={!!item} onOpenChange={open => { if (!open) onClose(); }}>
+      {item && (
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[99] bg-black/95" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed z-[100] inset-0 m-auto w-[96%] max-w-6xl h-fit max-h-[98dvh] overflow-auto flex flex-col items-center gap-3 text-white"
+            onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement; }}
+            onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}
+          >
+            <div className="flex self-end gap-2 px-2 pt-2">
               {item.type === "video" ? (
-                <ExternalLink className="w-5 h-5 text-white" />
+                <a href={"https://vimeo.com/" + item.src} className={control} target="_blank" rel="noreferrer" aria-label="View on Vimeo"><ExternalLink size={19} /></a>
               ) : (
-                <Download className="w-5 h-5 text-white" />
+                <button aria-disabled={downloading} className={control} aria-label="Download photo" onClick={async () => {
+                  if (downloading) return;
+                  setDownloading(true);
+                  await downloadSinglePhoto(item.src, item.title);
+                  setDownloading(false);
+                }}><Download size={19} /></button>
               )}
-            </button>
-            <button
-              onClick={onClose}
-              className="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-300"
-              aria-label="Close"
-            >
-              <X className="w-6 h-6 text-white" />
-            </button>
-          </div>
-
-          {/* Prev arrow */}
-          {hasPrev && (
-            <button
-              onClick={goPrev}
-              className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-300"
-              aria-label="Previous"
-            >
-              <ChevronLeft className="w-6 h-6 text-white" />
-            </button>
-          )}
-
-          {/* Next arrow */}
-          {hasNext && (
-            <button
-              onClick={goNext}
-              className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-300"
-              aria-label="Next"
-            >
-              <ChevronRight className="w-6 h-6 text-white" />
-            </button>
-          )}
-
-          {/* Content */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentIndex}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.25 }}
-              className="relative z-10 w-full max-w-5xl flex flex-col items-center"
+              <Dialog.Close className={control} aria-label="Close"><X /></Dialog.Close>
+            </div>
+            <motion.div key={item.src} initial={{ opacity: .6 }} animate={{ opacity: 1 }} transition={{ duration: .18 }}
+              className="w-full flex justify-center"
+              onTouchStart={event => {
+                const point = event.touches[0];
+                touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : undefined;
+              }}
+              onTouchEnd={event => {
+                if (!touch.current || item.type !== "photo") return;
+                const point = event.changedTouches[0];
+                const dx = point.clientX - touch.current.x;
+                const target = dx > 0 ? previous : next;
+                if (Math.abs(dx) > 55 && Math.abs(point.clientY - touch.current.y) < 45 && target !== null) onNavigate(target);
+                touch.current = undefined;
+              }}
             >
               {item.type === "video" ? (
-                <div className="w-full aspect-video">
-                  <iframe
-                    src={`https://player.vimeo.com/video/${item.src}?autoplay=1&title=0&byline=0&portrait=0`}
-                    className="w-full h-full rounded-lg"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    title={item.title || "Video player"}
-                  />
-                </div>
-              ) : (
-                <img
-                  src={item.src}
-                  alt={item.caption || item.title || "Photo"}
-                  className="max-h-[80vh] max-w-full object-contain rounded-lg"
+                <iframe
+                  src={`https://player.vimeo.com/video/${item.src}?autoplay=1&title=0&byline=0&portrait=0`}
+                  className="w-full aspect-video max-h-[70dvh]"
+                  allow="autoplay; fullscreen; picture-in-picture" allowFullScreen
+                  title={item.title || "Video player"}
                 />
-              )}
-
-              {/* Caption / title */}
-              {(item.title || item.caption) && (
-                <p className="text-white/80 text-sm mt-4 text-center">
-                  {item.title || item.caption}
-                </p>
-              )}
-
-              {/* Counter */}
-              {items.length > 1 && (
-                <p className="text-white/40 text-xs mt-2">
-                  {(currentIndex ?? 0) + 1} / {items.length}
-                </p>
+              ) : (
+                <img src={item.src} alt={item.caption || item.title || "Photo"} className="w-full h-[60dvh] sm:h-[70dvh] object-contain bg-center bg-contain bg-no-repeat"
+                  style={item.thumb ? { backgroundImage: `url("${item.thumb}")` } : undefined}
+                  onLoad={event => { event.currentTarget.style.backgroundImage = "none"; }} />
               )}
             </motion.div>
-          </AnimatePresence>
-        </motion.div>
+            <div className="grid grid-cols-[48px_1fr_48px] items-center text-center w-full px-2 pb-3">
+              <button className={control} disabled={previous === null} onClick={() => previous !== null && onNavigate(previous)} aria-label="Previous"><ChevronLeft /></button>
+              <div className="px-3" aria-live="polite">
+                <Dialog.Title className="text-sm">{item.title || item.caption || "Media"}</Dialog.Title>
+                <p className="text-white/70 text-xs mt-1">{position + 1} / {group.length}</p>
+              </div>
+              <button className={control} disabled={next === null} onClick={() => next !== null && onNavigate(next)} aria-label="Next"><ChevronRight /></button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
       )}
-    </AnimatePresence>
+    </Dialog.Root>
   );
-};
-
-export default MediaLightbox;
+}

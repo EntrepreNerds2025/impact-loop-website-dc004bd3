@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -19,12 +19,17 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import Layout from "@/components/layout/Layout";
+import StudioLayout from "@/components/layout/StudioLayout";
+import { Kicker } from "@/components/studio/Story";
+import ui from "@/components/home/Home.module.css";
+import layout from "@/components/shared/Studio.module.css";
+import s from "@/components/studio/Story.module.css";
+
 import { supabase } from "@/integrations/supabase/client";
 import { setSEO, resetSEO } from "@/lib/seo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import boardroomFundersPhoto from "@/assets/signature/boardroom-funders.png";
+import boardroomFundersPhoto from "@/assets/studio/boardroom-funders.webp";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -382,7 +387,7 @@ const AdaptAITraining = () => {
       {questions.slice(start, end).map((question, index) => {
         const questionIndex = start + index;
         return (
-          <div key={question} className="rounded-lg border border-[#eadfce] bg-white/85 p-4 shadow-sm">
+          <div key={question} className="rounded-lg border border-[#dcdbe3] bg-white/85 p-4 shadow-sm">
             <p className="text-sm font-semibold text-[#2a231c]">{questionIndex + 1}. {question}</p>
             <div className="mt-4 grid grid-cols-5 gap-2">
               {[1, 2, 3, 4, 5].map((value) => (
@@ -396,9 +401,10 @@ const AdaptAITraining = () => {
                   }}
                   className={`h-10 rounded-md border text-sm font-semibold transition-all ${
                     answers[questionIndex] === value
-                      ? "border-[#5b3f2a] bg-[#5b3f2a] text-white shadow-sm"
-                      : "border-[#eadfce] bg-[#fffaf3] text-[#6e5d4b] hover:border-[#c9955c]"
+                      ? "border-[#403d50] bg-[#403d50] text-white shadow-sm"
+                      : "border-[#dcdbe3] bg-[#f7f6f1] text-[#534f5e] hover:border-[#c9955c]"
                   }`}
+                  aria-pressed={answers[questionIndex] === value}
                   aria-label={`${question} score ${value}`}
                 >
                   {value}
@@ -416,63 +422,29 @@ const AdaptAITraining = () => {
   );
 
   return (
-    <Layout>
-      <main className="bg-[#fffaf3] text-[#241f1a]">
-        <section className="relative min-h-[92vh] overflow-hidden bg-[#1f1a16] text-white">
-          <img
-            src={boardroomFundersPhoto}
-            alt="A mission-driven team presenting impact work in a boardroom"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#1b1510]/95 via-[#3b271d]/80 to-[#8f5f38]/45" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#fffaf3] to-transparent" />
-
-          <div className="container relative z-10 mx-auto flex min-h-[92vh] flex-col justify-center px-6 pb-20 pt-32">
-            <motion.div variants={fadeUp} initial="hidden" animate="visible" className="max-w-4xl">
-              <p className="mb-5 inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold uppercase text-white/85 backdrop-blur-md">
-                ADAPT: AI Training for Impact-Driven Teams
-              </p>
-              <h1 className="max-w-4xl font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-7xl">
-                Help your team use AI without losing the human side of your work.
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/78 md:text-lg">
-                ADAPT is Impact Loop's AI training framework for nonprofits, companies, and mission-driven teams who want to save time, communicate better, and turn their work into clear stories, content, and action.
-              </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <a href="#adapt-score" className="inline-flex items-center justify-center gap-2 rounded-md bg-[#f4b15f] px-6 py-3 text-sm font-bold uppercase text-[#201913] transition hover:bg-[#ffd08a]">
-                  Get Your ADAPT Score
-                  <ArrowRight size={16} />
-                </a>
-                <a href="#training-day" className="inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-6 py-3 text-sm font-bold uppercase text-white transition hover:bg-white hover:text-[#201913]">
-                  Explore the Training Day
-                </a>
-              </div>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={2}
-              className="mt-12 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3"
-            >
-              {["Save time", "Communicate clearly", "Build systems"].map((item) => (
-                <div key={item} className="rounded-lg border border-white/18 bg-white/10 p-4 backdrop-blur-md">
-                  <CheckCircle2 className="mb-3 h-5 w-5 text-[#f4b15f]" />
-                  <p className="text-sm font-semibold text-white">{item}</p>
-                </div>
-              ))}
-            </motion.div>
+    <StudioLayout immersive>
+      <section className={s.marquee}>
+        <img src={boardroomFundersPhoto} alt="" />
+        <div className={ui.shell}>
+          <Kicker>ADAPT · AI training</Kicker>
+          <h1 className={layout.display}>AI with a<br /><em>human touch.</em></h1>
+          <p className={layout.body}>A hands-on training day for teams who want to spend less time drafting reports and updates while protecting the people in their stories.</p>
+          <div className={s.actions}>
+            <a href="#adapt-score" className={ui.action}>Get your ADAPT score <ArrowRight /></a>
+            <a href="#training-day" className={ui.underline}>Explore the training day</a>
           </div>
-        </section>
+        </div>
+      </section>
+      <MotionConfig reducedMotion="user">
+        <div className={s.guide}>
 
-        <nav className="sticky top-[72px] z-30 border-b border-[#eadfce] bg-[#fffaf3]/92 backdrop-blur-md" aria-label="ADAPT page sections">
+        <nav className="sticky top-0 z-30 border-b border-[#dcdbe3] bg-[#f7f6f1]/92 backdrop-blur-md" aria-label="ADAPT page sections">
           <div className="container mx-auto flex gap-2 overflow-x-auto px-6 py-3">
             {pageAnchors.map((anchor) => (
               <a
                 key={anchor.href}
                 href={anchor.href}
-                className="whitespace-nowrap rounded-full border border-[#eadfce] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#6e5d4b] transition hover:border-[#a86f39] hover:text-[#241f1a]"
+                className="whitespace-nowrap rounded-full border border-[#dcdbe3] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#534f5e] transition hover:border-[#5444a5] hover:text-[#101116]"
               >
                 {anchor.label}
               </a>
@@ -483,8 +455,8 @@ const AdaptAITraining = () => {
         <section className="py-20 md:py-28">
           <div className="container mx-auto px-6">
             <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mx-auto mb-12 max-w-3xl text-center">
-              <p className="mb-3 text-xs font-bold uppercase text-[#a86f39]">Capacity before tools</p>
-              <h2 className="font-serif text-3xl font-bold leading-tight text-[#241f1a] md:text-5xl">
+              <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Capacity before tools</p>
+              <h2 className="font-serif text-3xl font-bold leading-tight text-[#101116] md:text-5xl">
                 Your team does not need more tools. It needs more capacity.
               </h2>
             </motion.div>
@@ -498,28 +470,28 @@ const AdaptAITraining = () => {
                   whileInView="visible"
                   viewport={{ once: true }}
                   custom={index}
-                  className="rounded-lg border border-[#eadfce] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  className="rounded-lg border border-[#dcdbe3] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-[#f3e4d0] text-[#7c4c26]">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-[#efedfc] text-[#5444a5]">
                     <item.icon size={22} />
                   </div>
-                  <h3 className="font-serif text-xl font-bold text-[#241f1a]">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#6e5d4b]">{item.desc}</p>
+                  <h3 className="font-serif text-xl font-bold text-[#101116]">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#534f5e]">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="framework" className="scroll-mt-28 overflow-hidden bg-[#241f1a] py-20 text-white md:py-28">
+        <section id="framework" className="scroll-mt-28 overflow-hidden bg-[#101116] py-20 text-white md:py-28">
           <div className="container mx-auto px-6">
             <div className="mx-auto mb-12 max-w-3xl text-center">
-              <p className="mb-3 text-xs font-bold uppercase text-[#f4b15f]">The ADAPT Framework</p>
+              <p className="mb-3 text-xs font-bold uppercase text-[#c0bcff]">The ADAPT Framework</p>
               <h2 className="font-serif text-3xl font-bold md:text-5xl">A practical loop for real teams doing real work.</h2>
             </div>
 
             <div className="relative mx-auto hidden h-[760px] max-w-5xl md:block">
-              <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#f4b15f]/25" />
+              <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c0bcff]/25" />
               <div className="absolute left-1/2 top-1/2 flex h-52 w-52 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] p-6 text-center shadow-2xl backdrop-blur-md">
                 <p className="font-serif text-xl font-bold leading-snug">More Capacity. Better Communication. Greater Impact.</p>
               </div>
@@ -542,15 +514,15 @@ const AdaptAITraining = () => {
                     style={{ top: pos.top, left: pos.left, transform: "translate(-50%, -50%)" }}
                     className={`absolute w-60 rounded-lg border p-5 text-left transition-all ${
                       activeStep === index
-                        ? "border-[#f4b15f] bg-[#f4b15f] text-[#241f1a] shadow-xl z-10"
-                        : "border-white/12 bg-white/[0.08] text-white hover:border-[#f4b15f]/60"
+                        ? "border-[#c0bcff] bg-[#c0bcff] text-[#101116] shadow-xl z-10"
+                        : "border-white/12 bg-white/[0.08] text-white hover:border-[#c0bcff]/60"
                     }`}
                   >
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#241f1a] font-serif text-xl font-bold text-[#f4b15f]">
+                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#101116] font-serif text-xl font-bold text-[#c0bcff]">
                       {step.letter}
                     </span>
                     <span className="block font-serif text-2xl font-bold">{step.title}</span>
-                    <span className={`mt-2 block text-sm leading-relaxed ${activeStep === index ? "text-[#463626]" : "text-white/65"}`}>
+                    <span className={`mt-2 block text-sm leading-relaxed ${activeStep === index ? "text-[#403d50]" : "text-white/65"}`}>
                       {activeStep === index ? step.desc : "Tap to expand this step."}
                     </span>
                   </button>
@@ -567,32 +539,32 @@ const AdaptAITraining = () => {
                   key={step.title}
                   type="button"
                   onClick={() => setActiveStep(index)}
-                  className={`rounded-lg border p-5 text-left transition ${activeStep === index ? "border-[#f4b15f] bg-[#f4b15f] text-[#241f1a]" : "border-white/12 bg-white/8 text-white"}`}
+                  className={`rounded-lg border p-5 text-left transition ${activeStep === index ? "border-[#c0bcff] bg-[#c0bcff] text-[#101116]" : "border-white/12 bg-white/8 text-white"}`}
                 >
                   <span className="text-xs font-bold uppercase">Step {index + 1}</span>
                   <span className="mt-2 block font-serif text-2xl font-bold">{step.letter}: {step.title}</span>
-                  {activeStep === index && <span className="mt-2 block text-sm leading-relaxed text-[#463626]">{step.desc}</span>}
+                  {activeStep === index && <span className="mt-2 block text-sm leading-relaxed text-[#403d50]">{step.desc}</span>}
                 </button>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="adapt-score" className="scroll-mt-28 bg-gradient-to-b from-[#fffaf3] to-[#f2e4d2] py-20 md:py-28">
+        <section id="adapt-score" className="scroll-mt-28 bg-gradient-to-b from-[#f7f6f1] to-[#efedfc] py-20 md:py-28">
           <div className="container mx-auto px-6">
             <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
               <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="lg:sticky lg:top-28">
-                <p className="mb-3 text-xs font-bold uppercase text-[#a86f39]">Lead magnet</p>
+                <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Lead magnet</p>
                 <h2 className="font-serif text-3xl font-bold leading-tight md:text-5xl">Get your ADAPT Readiness Score.</h2>
-                <p className="mt-5 text-base leading-relaxed text-[#6e5d4b]">
+                <p className="mt-5 text-base leading-relaxed text-[#534f5e]">
                   Answer ten practical questions and see where your team sits today: behind but ready, exploring, building, or advanced.
                 </p>
-                <div className="mt-8 rounded-lg border border-[#eadfce] bg-white/75 p-5">
-                  <p className="text-sm font-semibold text-[#241f1a]">Your score is based on:</p>
-                  <div className="mt-4 grid gap-3 text-sm text-[#6e5d4b]">
+                <div className="mt-8 rounded-lg border border-[#dcdbe3] bg-white/75 p-5">
+                  <p className="text-sm font-semibold text-[#101116]">Your score is based on:</p>
+                  <div className="mt-4 grid gap-3 text-sm text-[#534f5e]">
                     {["AI confidence", "Content systems", "Communication workflows", "Safety and guidelines"].map((item) => (
                       <div key={item} className="flex items-center gap-3">
-                        <CheckCircle2 className="h-4 w-4 text-[#a86f39]" />
+                        <CheckCircle2 className="h-4 w-4 text-[#5444a5]" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -600,29 +572,29 @@ const AdaptAITraining = () => {
                 </div>
               </motion.div>
 
-              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="rounded-lg border border-[#e2d1bb] bg-white p-5 shadow-xl md:p-8">
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="rounded-lg border border-[#dcdbe3] bg-white p-5 shadow-xl md:p-8">
                 <div className="mb-7">
                   <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase text-[#9b8771]">
                     <span>{completed ? "Complete" : `Step ${quizStep + 1} of 3`}</span>
                     <span>{quizProgress}%</span>
                   </div>
-                  <Progress value={quizProgress} className="h-2 bg-[#f0e3d1] [&>div]:bg-[#a86f39]" />
+                  <Progress value={quizProgress} className="h-2 bg-[#efedfc] [&>div]:bg-[#5444a5]" />
                 </div>
 
                 {!completed && quizStep === 0 && (
                   <div>
-                    <h3 className="font-serif text-3xl font-bold text-[#241f1a]">First, tell us who this score is for.</h3>
+                    <h3 className="font-serif text-3xl font-bold text-[#101116]">First, tell us who this score is for.</h3>
                     <div className="mt-6 grid gap-4 md:grid-cols-2">
-                      <input className="rounded-md border border-[#eadfce] bg-[#fffaf3] px-4 py-3 text-sm outline-none focus:border-[#a86f39]" placeholder="Name" value={leadInfo.name} onChange={(e) => updateLead("name", e.target.value)} />
-                      <input className="rounded-md border border-[#eadfce] bg-[#fffaf3] px-4 py-3 text-sm outline-none focus:border-[#a86f39]" placeholder="Email" type="email" value={leadInfo.email} onChange={(e) => updateLead("email", e.target.value)} />
-                      <input className="rounded-md border border-[#eadfce] bg-[#fffaf3] px-4 py-3 text-sm outline-none focus:border-[#a86f39]" placeholder="Organization" value={leadInfo.organization} onChange={(e) => updateLead("organization", e.target.value)} />
-                      <input className="rounded-md border border-[#eadfce] bg-[#fffaf3] px-4 py-3 text-sm outline-none focus:border-[#a86f39]" placeholder="Role" value={leadInfo.role} onChange={(e) => updateLead("role", e.target.value)} />
-                      <select className="rounded-md border border-[#eadfce] bg-[#fffaf3] px-4 py-3 text-sm outline-none focus:border-[#a86f39] md:col-span-2" value={leadInfo.organizationType} onChange={(e) => updateLead("organizationType", e.target.value)}>
+                      <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Name" placeholder="Name" value={leadInfo.name} onChange={(e) => updateLead("name", e.target.value)} />
+                      <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Email" placeholder="Email" type="email" value={leadInfo.email} onChange={(e) => updateLead("email", e.target.value)} />
+                      <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Organization" placeholder="Organization" value={leadInfo.organization} onChange={(e) => updateLead("organization", e.target.value)} />
+                      <input className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5]" aria-label="Role" placeholder="Role" value={leadInfo.role} onChange={(e) => updateLead("role", e.target.value)} />
+                      <select aria-label="Organization type" className="rounded-md border border-[#dcdbe3] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#5444a5] md:col-span-2" value={leadInfo.organizationType} onChange={(e) => updateLead("organizationType", e.target.value)}>
                         <option value="">Organization Type</option>
                         {orgTypes.map((type) => <option key={type} value={type}>{type}</option>)}
                       </select>
                     </div>
-                    <button type="button" disabled={!leadComplete} onClick={() => setQuizStep(1)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#241f1a] px-6 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#3a3028] disabled:cursor-not-allowed disabled:opacity-40 md:w-auto">
+                    <button type="button" disabled={!leadComplete} onClick={() => setQuizStep(1)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#101116] px-6 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#403d50] disabled:cursor-not-allowed disabled:opacity-40 md:w-auto">
                       Start Readiness Questions
                       <ArrowRight size={16} />
                     </button>
@@ -631,42 +603,42 @@ const AdaptAITraining = () => {
 
                 {!completed && quizStep === 1 && (
                   <div>
-                    <h3 className="font-serif text-3xl font-bold text-[#241f1a]">AI clarity and communication habits</h3>
+                    <h3 className="font-serif text-3xl font-bold text-[#101116]">AI clarity and communication habits</h3>
                     <div className="mt-6">{renderQuestionGroup(0, 5)}</div>
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
-                      <button type="button" onClick={() => setQuizStep(0)} className="rounded-md border border-[#cdb99f] px-5 py-3 text-sm font-bold uppercase text-[#5b3f2a]">Back</button>
-                      <button type="button" onClick={() => setQuizStep(2)} className="rounded-md bg-[#241f1a] px-5 py-3 text-sm font-bold uppercase text-white">Continue</button>
+                      <button type="button" onClick={() => setQuizStep(0)} className="rounded-md border border-[#dcdbe3] px-5 py-3 text-sm font-bold uppercase text-[#403d50]">Back</button>
+                      <button type="button" onClick={() => setQuizStep(2)} className="rounded-md bg-[#101116] px-5 py-3 text-sm font-bold uppercase text-white">Continue</button>
                     </div>
                   </div>
                 )}
 
                 {!completed && quizStep === 2 && (
                   <div>
-                    <h3 className="font-serif text-3xl font-bold text-[#241f1a]">Systems, safety, and content reuse</h3>
+                    <h3 className="font-serif text-3xl font-bold text-[#101116]">Systems, safety, and content reuse</h3>
                     <div className="mt-6">{renderQuestionGroup(5, 10)}</div>
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
-                      <button type="button" onClick={() => setQuizStep(1)} className="rounded-md border border-[#cdb99f] px-5 py-3 text-sm font-bold uppercase text-[#5b3f2a]">Back</button>
-                      <button type="button" onClick={submitAdaptScore} className="rounded-md bg-[#a86f39] px-5 py-3 text-sm font-bold uppercase text-white">Calculate My Score</button>
+                      <button type="button" onClick={() => setQuizStep(1)} className="rounded-md border border-[#dcdbe3] px-5 py-3 text-sm font-bold uppercase text-[#403d50]">Back</button>
+                      <button type="button" onClick={submitAdaptScore} className="rounded-md bg-[#5444a5] px-5 py-3 text-sm font-bold uppercase text-white">Calculate My Score</button>
                     </div>
                   </div>
                 )}
 
                 {completed && (
                   <div className="text-center">
-                    <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-full border-[10px] border-[#f0dfc8] bg-[#fffaf3]">
+                    <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-full border-[10px] border-[#efedfc] bg-[#f7f6f1]">
                       <div>
-                        <p className="font-serif text-5xl font-bold text-[#a86f39]">{score}%</p>
+                        <p className="font-serif text-5xl font-bold text-[#5444a5]">{score}%</p>
                         <p className="text-xs font-bold uppercase text-[#8b7865]">Score</p>
                       </div>
                     </div>
-                    <h3 className="mt-6 font-serif text-3xl font-bold text-[#241f1a]">{tier.label}</h3>
-                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#6e5d4b]">{tier.desc}</p>
+                    <h3 className="mt-6 font-serif text-3xl font-bold text-[#101116]">{tier.label}</h3>
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#534f5e]">{tier.desc}</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                      <Link to="/bookings?type=adapt-advisory" className="inline-flex items-center justify-center gap-2 rounded-md bg-[#241f1a] px-5 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#3a3028]">
+                      <Link to="/bookings?type=adapt-advisory" className="inline-flex items-center justify-center gap-2 rounded-md bg-[#101116] px-5 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#403d50]">
                         <PhoneCall size={16} />
                         Book an ADAPT Strategy Call
                       </Link>
-                      <button type="button" onClick={downloadSummary} className="inline-flex items-center justify-center gap-2 rounded-md border border-[#cdb99f] px-5 py-3 text-sm font-bold uppercase text-[#5b3f2a] transition hover:bg-[#fffaf3]">
+                      <button type="button" onClick={downloadSummary} className="inline-flex items-center justify-center gap-2 rounded-md border border-[#dcdbe3] px-5 py-3 text-sm font-bold uppercase text-[#403d50] transition hover:bg-[#f7f6f1]">
                         <Download size={16} />
                         Download Your ADAPT Summary
                       </button>
@@ -680,14 +652,14 @@ const AdaptAITraining = () => {
 
         <motion.section
           id="advisory"
-          className="scroll-mt-28 bg-[#241f1a] py-20 text-white md:py-28"
+          className="scroll-mt-28 bg-[#101116] py-20 text-white md:py-28"
           onViewportEnter={() => trackAdaptEvent("adapt_advisory_section_viewed")}
           viewport={{ once: true, amount: 0.25 }}
         >
           <div className="container mx-auto px-6">
             <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
               <div className="lg:sticky lg:top-32">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#f4b15f]">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#c0bcff]">
                   Need focused guidance before a full training day?
                 </p>
                 <h2 className="font-serif text-4xl font-bold leading-tight md:text-6xl">
@@ -696,8 +668,8 @@ const AdaptAITraining = () => {
                 <p className="mt-5 text-lg leading-relaxed text-white/78">
                   A focused strategy session for leaders and teams who want to understand where AI fits into their real work before committing to full training or implementation.
                 </p>
-                <div className="mt-7 rounded-2xl border border-[#f4b15f]/25 bg-[#f4b15f]/10 p-5">
-                  <p className="font-serif text-2xl font-bold text-[#f7c37f]">
+                <div className="mt-7 rounded-2xl border border-[#c0bcff]/25 bg-[#c0bcff]/10 p-5">
+                  <p className="font-serif text-2xl font-bold text-[#c0bcff]">
                     Most AI training starts with tools. ADAPT starts with your actual work.
                   </p>
                 </div>
@@ -726,7 +698,7 @@ const AdaptAITraining = () => {
                         custom={index}
                         className={`rounded-xl border border-white/10 bg-white/8 p-5 backdrop-blur ${index === advisoryHelp.length - 1 ? "md:col-span-2" : ""}`}
                       >
-                        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[#f4b15f] text-[#241f1a]">
+                        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[#c0bcff] text-[#101116]">
                           <item.icon size={21} />
                         </div>
                         <h4 className="font-serif text-xl font-bold">{item.title}</h4>
@@ -739,11 +711,11 @@ const AdaptAITraining = () => {
                 <div>
                   <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f4b15f]">Offer ladder</p>
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#c0bcff]">Offer ladder</p>
                       <h3 className="mt-2 font-serif text-3xl font-bold">Start with the right level of guidance.</h3>
                     </div>
                     <div className="hidden items-center text-sm font-semibold text-white/50 md:flex">
-                      Clarity <ArrowRight className="mx-2 h-4 w-4 text-[#f4b15f]" /> Working Session <ArrowRight className="mx-2 h-4 w-4 text-[#f4b15f]" /> Training Day
+                      Clarity <ArrowRight className="mx-2 h-4 w-4 text-[#c0bcff]" /> Working Session <ArrowRight className="mx-2 h-4 w-4 text-[#c0bcff]" /> Training Day
                     </div>
                   </div>
 
@@ -756,21 +728,21 @@ const AdaptAITraining = () => {
                         whileInView="visible"
                         viewport={{ once: true }}
                         custom={index}
-                        className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#fffaf3] p-6 text-[#241f1a] shadow-2xl"
+                        className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#f7f6f1] p-6 text-[#101116] shadow-2xl"
                       >
-                        <div className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#f4b15f] text-xs font-bold">
+                        <div className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#c0bcff] text-xs font-bold">
                           {index + 1}
                         </div>
                         <h4 className="max-w-[12rem] font-serif text-2xl font-bold">{offer.name}</h4>
                         <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#675645]">
-                          <p><span className="font-bold text-[#241f1a]">Best for:</span> {offer.bestFor}</p>
-                          <p><span className="font-bold text-[#241f1a]">Format:</span> {offer.format}</p>
-                          <p><span className="font-bold text-[#241f1a]">Outcome:</span> {offer.outcome}</p>
+                          <p><span className="font-bold text-[#101116]">Best for:</span> {offer.bestFor}</p>
+                          <p><span className="font-bold text-[#101116]">Format:</span> {offer.format}</p>
+                          <p><span className="font-bold text-[#101116]">Outcome:</span> {offer.outcome}</p>
                         </div>
                         <Link
                           to={getAdaptAdvisoryBookingLink(offer.session)}
                           onClick={() => trackAdaptEvent(offer.event, { offer: offer.name })}
-                          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#241f1a] px-4 py-3 text-xs font-bold uppercase text-white transition hover:bg-[#3a3028]"
+                          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#101116] px-4 py-3 text-xs font-bold uppercase text-white transition hover:bg-[#403d50]"
                         >
                           {offer.cta}
                           <ArrowRight size={15} />
@@ -784,7 +756,7 @@ const AdaptAITraining = () => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#f4b15f]/25 bg-[#f4b15f]/12 p-6 md:p-8">
+                <div className="rounded-2xl border border-[#c0bcff]/25 bg-[#c0bcff]/12 p-6 md:p-8">
                   <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
                     <div>
                       <h3 className="font-serif text-3xl font-bold">Start with clarity before complexity.</h3>
@@ -796,13 +768,13 @@ const AdaptAITraining = () => {
                       <Link
                         to={ADAPT_ADVISORY_BOOKING_URL}
                         onClick={() => trackAdaptEvent("adapt_clarity_session_clicked", { source: "advisory_cta" })}
-                        className="inline-flex items-center justify-center gap-2 rounded-md bg-[#f4b15f] px-5 py-3 text-xs font-bold uppercase text-[#241f1a] transition hover:bg-[#ffd08a]"
+                        className="inline-flex items-center justify-center gap-2 rounded-md bg-[#c0bcff] px-5 py-3 text-xs font-bold uppercase text-[#101116] transition hover:bg-[#dddafe]"
                       >
                         Book an ADAPT Advisory Session
                       </Link>
                       <a
                         href="#adapt-score"
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-white/22 px-5 py-3 text-xs font-bold uppercase text-white transition hover:bg-white hover:text-[#241f1a]"
+                        className="inline-flex items-center justify-center gap-2 rounded-md border border-white/22 px-5 py-3 text-xs font-bold uppercase text-white transition hover:bg-white hover:text-[#101116]"
                       >
                         Take the ADAPT Readiness Score
                       </a>
@@ -813,7 +785,7 @@ const AdaptAITraining = () => {
                 <div className="grid gap-3 md:grid-cols-4">
                   {adaptLadder.map((item) => (
                     <div key={item.title} className="rounded-xl border border-white/10 bg-white/8 p-4">
-                      <p className="text-xs font-bold text-[#f4b15f]">{item.step}</p>
+                      <p className="text-xs font-bold text-[#c0bcff]">{item.step}</p>
                       <p className="mt-2 font-serif text-lg font-bold">{item.title}</p>
                       <p className="mt-1 text-xs text-white/58">{item.desc}</p>
                     </div>
@@ -827,7 +799,7 @@ const AdaptAITraining = () => {
         <section id="training-day" className="scroll-mt-28 py-20 md:py-28">
           <div className="container mx-auto px-6">
             <div className="mx-auto mb-14 max-w-3xl text-center">
-              <p className="mb-3 text-xs font-bold uppercase text-[#a86f39]">Training Day Breakdown</p>
+              <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Training Day Breakdown</p>
               <h2 className="font-serif text-3xl font-bold md:text-5xl">One day that turns uncertainty into usable workflows.</h2>
             </div>
             <div className="mx-auto max-w-5xl">
@@ -839,17 +811,17 @@ const AdaptAITraining = () => {
                   whileInView="visible"
                   viewport={{ once: true }}
                   custom={index}
-                  className="grid gap-5 border-t border-[#eadfce] py-8 md:grid-cols-[180px_1fr]"
+                  className="grid gap-5 border-t border-[#dcdbe3] py-8 md:grid-cols-[180px_1fr]"
                 >
                   <div>
-                    <p className="text-xs font-bold uppercase text-[#a86f39]">{item.time}</p>
-                    <p className="mt-2 font-serif text-2xl font-bold text-[#241f1a]">{item.title}</p>
+                    <p className="text-xs font-bold uppercase text-[#5444a5]">{item.time}</p>
+                    <p className="mt-2 font-serif text-2xl font-bold text-[#101116]">{item.title}</p>
                   </div>
                   <div>
-                    <p className="leading-relaxed text-[#6e5d4b]">{item.desc}</p>
+                    <p className="leading-relaxed text-[#534f5e]">{item.desc}</p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {item.outputs.map((output) => (
-                        <span key={output} className="rounded-full bg-[#f3e4d0] px-3 py-1 text-xs font-semibold text-[#6e4527]">{output}</span>
+                        <span key={output} className="rounded-full bg-[#efedfc] px-3 py-1 text-xs font-semibold text-[#6e4527]">{output}</span>
                       ))}
                     </div>
                   </div>
@@ -859,10 +831,10 @@ const AdaptAITraining = () => {
           </div>
         </section>
 
-        <section id="use-cases" className="scroll-mt-28 bg-[#f7efe5] py-20 md:py-28">
+        <section id="use-cases" className="scroll-mt-28 bg-[#f7f6f1] py-20 md:py-28">
           <div className="container mx-auto px-6">
             <div className="mx-auto mb-12 max-w-3xl text-center">
-              <p className="mb-3 text-xs font-bold uppercase text-[#a86f39]">Use cases</p>
+              <p className="mb-3 text-xs font-bold uppercase text-[#5444a5]">Use cases</p>
               <h2 className="font-serif text-3xl font-bold md:text-5xl">Built for different teams with the same pressure: more work, less time.</h2>
             </div>
 
@@ -880,11 +852,11 @@ const AdaptAITraining = () => {
                 <TabsContent key={tab.value} value={tab.value} className="mt-6">
                   <div className="grid gap-4 md:grid-cols-2">
                     {tab.items.map((item) => (
-                      <div key={item} className="flex gap-4 rounded-lg border border-[#eadfce] bg-white p-5 shadow-sm">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f3e4d0] text-[#7c4c26]">
+                      <div key={item} className="flex gap-4 rounded-lg border border-[#dcdbe3] bg-white p-5 shadow-sm">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#efedfc] text-[#5444a5]">
                           <tab.icon size={20} />
                         </div>
-                        <p className="text-sm leading-relaxed text-[#5f5144]">{item}</p>
+                        <p className="text-sm leading-relaxed text-[#534f5e]">{item}</p>
                       </div>
                     ))}
                   </div>
@@ -894,11 +866,11 @@ const AdaptAITraining = () => {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-[#241f1a] py-20 text-white md:py-28">
+        <section className="relative overflow-hidden bg-[#101116] py-20 text-white md:py-28">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(244,177,95,0.18),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.06),transparent)]" />
           <div className="container relative z-10 mx-auto grid items-center gap-10 px-6 lg:grid-cols-[1fr_0.8fr]">
             <div>
-              <p className="mb-3 text-xs font-bold uppercase text-[#f4b15f]">Human-centered AI</p>
+              <p className="mb-3 text-xs font-bold uppercase text-[#c0bcff]">Human-centered AI</p>
               <h2 className="font-serif text-3xl font-bold leading-tight md:text-5xl">
                 AI should not replace your voice. It should help your team express it more clearly.
               </h2>
@@ -914,7 +886,7 @@ const AdaptAITraining = () => {
                 { icon: CalendarDays, title: "Build repeatable rhythms" },
               ].map((item) => (
                 <div key={item.title} className="flex items-center gap-4 rounded-lg border border-white/10 bg-white/8 p-5 backdrop-blur">
-                  <item.icon className="h-5 w-5 text-[#f4b15f]" />
+                  <item.icon className="h-5 w-5 text-[#c0bcff]" />
                   <p className="font-semibold text-white">{item.title}</p>
                 </div>
               ))}
@@ -922,28 +894,29 @@ const AdaptAITraining = () => {
           </div>
         </section>
 
-        <section className="bg-[#fffaf3] py-20 md:py-28">
+        <section className="bg-[#f7f6f1] py-20 md:py-28">
           <div className="container mx-auto px-6 text-center">
             <div className="mx-auto max-w-3xl">
-              <Sparkles className="mx-auto mb-6 h-8 w-8 text-[#a86f39]" />
+              <Sparkles className="mx-auto mb-6 h-8 w-8 text-[#5444a5]" />
               <h2 className="font-serif text-4xl font-bold leading-tight md:text-6xl">Ready to help your team ADAPT?</h2>
-              <p className="mx-auto mt-5 max-w-2xl text-[#6e5d4b]">
+              <p className="mx-auto mt-5 max-w-2xl text-[#534f5e]">
                 Start with the score, then turn the result into a practical training plan for your team.
               </p>
               <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="#adapt-score" className="inline-flex items-center justify-center gap-2 rounded-md bg-[#a86f39] px-6 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#8f5f31]">
+                <a href="#adapt-score" className="inline-flex items-center justify-center gap-2 rounded-md bg-[#5444a5] px-6 py-3 text-sm font-bold uppercase text-white transition hover:bg-[#8f5f31]">
                   Get Your ADAPT Score
                   <ArrowRight size={16} />
                 </a>
-                <Link to="/bookings?type=adapt-advisory&session=training-day" className="inline-flex items-center justify-center gap-2 rounded-md border border-[#241f1a] px-6 py-3 text-sm font-bold uppercase text-[#241f1a] transition hover:bg-[#241f1a] hover:text-white">
+                <Link to="/bookings?type=adapt-advisory&session=training-day" className="inline-flex items-center justify-center gap-2 rounded-md border border-[#101116] px-6 py-3 text-sm font-bold uppercase text-[#101116] transition hover:bg-[#101116] hover:text-white">
                   Book a Training Call
                 </Link>
               </div>
             </div>
           </div>
         </section>
-      </main>
-    </Layout>
+        </div>
+      </MotionConfig>
+    </StudioLayout>
   );
 };
 

@@ -3,26 +3,19 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   BookOpen, Video, Images, Quote, Handshake, BarChart3,
-  ChevronDown, Menu, X, Play, Download, Star, Calendar, Users, Layers, Award,
+  Play, Download, Star, Calendar, Users, Layers, Award,
   Briefcase, GraduationCap, Heart, Link as LinkIcon
 } from "lucide-react";
-import JSZip from "jszip";
-import { saveAs } from "file-saver";
-import Layout from "@/components/layout/Layout";
-import { slideUp, staggerContainer, fadeIn } from "@/hooks/useScrollAnimation";
+import { HubFilm, HubLayout } from "@/components/hub/HubLayout";
+import { hubs } from "@/data/hubs";
+import { downloadSinglePhoto, saveAlbum } from "@/components/hub/downloads";
+import { thumbnail } from "@/components/hub/thumbs";
+import { slideUp, staggerContainer } from "@/hooks/useScrollAnimation";
 import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
 import HubVideoClips from "@/components/hub/HubVideoClips";
 
 import MediaLightbox, { type MediaItem } from "@/components/shared/MediaLightbox";
-import cafcanLogo from "@/assets/logos/cafcan.png";
-import upwithwomenLogo from "@/assets/hub/cafcan-opkt/logos/upwithwomen.jpg";
-import cibcLogo from "@/assets/hub/cafcan-opkt/logos/cibc.svg";
-import tdgLogo from "@/assets/hub/cafcan-opkt/logos/tdg.png";
-import impaktLogo from "@/assets/hub/cafcan-opkt/logos/impakt-foundation.png";
-import homesFirstLogo from "@/assets/hub/cafcan-opkt/logos/homes-first.svg";
-import christieLogo from "@/assets/hub/cafcan-opkt/logos/christie-refugee.png";
-import torontoLogo from "@/assets/hub/cafcan-opkt/logos/toronto.svg";
+import filmStill from "@/assets/reels/cafcan.webp";
 
 /* ─── Sections nav ─── */
 const sections = [
@@ -33,8 +26,10 @@ const sections = [
   { id: "clips", label: "Testimonial Clips", icon: Play },
   { id: "photos", label: "Photos", icon: Images },
   { id: "voices", label: "Voices", icon: Quote },
+  { id: "hiring-event", label: "Hiring event", icon: Calendar },
+  { id: "key-outcomes", label: "Results", icon: Award },
   { id: "partners", label: "Partners", icon: Handshake },
-  
+
   { id: "outcomes", label: "Outcomes", icon: BarChart3 },
 ];
 
@@ -99,9 +94,10 @@ const photoModulesLaunchDay = import.meta.glob<{ default: string }>(
 const modulesToItems = (modules: Record<string, { default: string }>): MediaItem[] =>
   Object.entries(modules)
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([, mod], i) => ({
+    .map(([filePath, mod], i) => ({
       type: "photo" as const,
       src: mod.default,
+      thumb: thumbnail(filePath),
       title: `Photo ${i + 1}`,
     }));
 
@@ -127,14 +123,7 @@ const featuredPhotos = seededShuffle(
   Object.values(photoByCohort).flatMap(photos => photos.slice(0, 3))
 );
 
-const allPhotosFlat = [
-  ...featuredPhotos,
-  ...Object.values(photoByCohort).flat(),
-];
-
-/* ─── Video clips (placeholder: Vimeo IDs to be added per cohort) ─── */
-// Each cohort will have its own clips array once Vimeo uploads are done
-// For now, the clips section shows a placeholder message
+/* ─── Video clips by cohort ─── */
 interface ClipDef {
   title: string;
   vimeoId: string;
@@ -324,17 +313,6 @@ const partnerTiers = [
   },
 ];
 
-const partnerLogos = [
-  { name: "Up With Women", logo: upwithwomenLogo },
-  { name: "CIBC", logo: cibcLogo },
-  { name: "TDG", logo: tdgLogo },
-  { name: "Impakt Foundation for Social Change", logo: impaktLogo },
-  { name: "Homes First", logo: homesFirstLogo },
-  { name: "Christie Refugee Welcome Centre", logo: christieLogo },
-  { name: "City of Toronto", logo: torontoLogo },
-  { name: "CAFCAN Social Services", logo: cafcanLogo },
-];
-
 const INITIAL_PHOTOS_VISIBLE = 12;
 
 /* ─── Tab Button component ─── */
@@ -351,6 +329,7 @@ const TabBar = ({
     {tabs.map((tab) => (
       <button
         key={tab.id}
+        aria-pressed={activeTab === tab.id}
         onClick={() => onSelect(tab.id)}
         className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
           activeTab === tab.id
@@ -383,6 +362,7 @@ const LightTabBar = ({
     {tabs.map((tab) => (
       <button
         key={tab.id}
+        aria-pressed={activeTab === tab.id}
         onClick={() => onSelect(tab.id)}
         className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
           activeTab === tab.id
@@ -400,9 +380,6 @@ const LightTabBar = ({
 /* ─── Main Page ─── */
 const HubCafcanOPKT = () => {
   const { toast } = useToast();
-  const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [photoTab, setPhotoTab] = useState("featured");
   const [clipTab, setClipTab] = useState("featured");
@@ -411,6 +388,7 @@ const HubCafcanOPKT = () => {
   const [zipProgress, setZipProgress] = useState(0);
 
   const heroVimeoId = "1143331891";
+  const [playing, setPlaying] = useState(false);
   const featuredYouTubeId = "lcdbgNcaMe8";
 
   /* Get current tab's photos */
@@ -430,9 +408,9 @@ const HubCafcanOPKT = () => {
   /* Media lightbox array */
   const allMedia: MediaItem[] = useMemo(() => [
     { type: "video" as const, src: heroVimeoId, title: "CAFCAN OPKT Program \u2014 Our People\u2019s Keeper, Too" },
-    ...clips.map(c => ({ type: "video" as const, src: c.vimeoId, title: c.title })),
-    ...allPhotosFlat,
-  ], []);
+    ...currentClips.map(c => ({ type: "video" as const, src: c.vimeoId, title: c.title })),
+    ...currentPhotos,
+  ], [currentPhotos, currentClips]);
 
   const openVideo = (vimeoId: string) => {
     const idx = allMedia.findIndex(m => m.type === "video" && m.src === vimeoId);
@@ -446,41 +424,12 @@ const HubCafcanOPKT = () => {
     if (idx >= 0) setLightboxIndex(idx);
   };
 
-  const downloadSinglePhoto = useCallback(async (src: string, title?: string) => {
-    try {
-      const response = await fetch(src);
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = title ? `${title.replace(/[^a-zA-Z0-9-_ ]/g, "")}.png` : "photo.png";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch {
-      window.open(src, "_blank");
-    }
-  }, []);
-
   const downloadAllPhotos = useCallback(async () => {
     if (zipping) return;
     setZipping(true);
     setZipProgress(0);
     try {
-      const zip = new JSZip();
-      const folder = zip.folder("cafcan-opkt-photos");
-      const photos = currentPhotos;
-      for (let i = 0; i < photos.length; i++) {
-        const photo = photos[i];
-        const response = await fetch(photo.src);
-        const blob = await response.blob();
-        const ext = blob.type.includes("png") ? "png" : "jpg";
-        folder!.file(`photo-${i + 1}.${ext}`, blob);
-        setZipProgress(Math.round(((i + 1) / photos.length) * 100));
-      }
-      const content = await zip.generateAsync({ type: "blob" });
-      saveAs(content, `cafcan-opkt-${photoTab}-photos.zip`);
+      await saveAlbum(currentPhotos, `cafcan-opkt-${photoTab}-photos`, setZipProgress);
     } catch {
       toast({ title: "Download failed", description: "Could not build the ZIP file. Try again." });
     } finally {
@@ -490,430 +439,354 @@ const HubCafcanOPKT = () => {
   }, [zipping, toast, currentPhotos, photoTab]);
 
   return (
-    <Layout>
-      <div className="pt-24 relative">
-        <div className="flex">
-          {/* Desktop sidebar */}
-          {!isMobile && (
-            <aside className={`sticky top-24 h-[calc(100vh-6rem)] transition-all duration-300 shrink-0 ${sidebarOpen ? "w-56" : "w-12"} border-r border-border bg-background z-30`}>
-              <button onClick={() => setSidebarOpen(!sidebarOpen)} className="w-full flex items-center justify-center py-3 text-muted-foreground hover:text-foreground" aria-label="Toggle sidebar">
-                {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-              {sidebarOpen && (
-                <nav className="px-3 space-y-1 overflow-y-auto">
-                  {sections.map((s) => (
-                    <a key={s.id} href={`#${s.id}`} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-sm transition-colors">
-                      <s.icon size={14} />
-                      {s.label}
-                    </a>
-                  ))}
-                </nav>
-              )}
-            </aside>
-          )}
+    <HubLayout
+      hub={hubs.keeper}
+      sections={sections}
+      background={
+        <>
+          <p>The Our People's Keeper, Too (OPKT) program is a culturally grounded, community-led initiative developed by CAFCAN Social Services to support Black African asylum seekers and refugees — including youth, women, men, and LGBTQ+ individuals — across the Greater Toronto Area (November 2025 – March 2026).</p>
+          <p>Rooted in both professional expertise and lived experience, OPKT delivered an integrated model of support across six cohorts — addressing systemic barriers to economic integration through career exploration, employment readiness, health and wellness, digital literacy, entrepreneurship, and skilled trades exposure.</p>
+        </>
+      }
+    >
 
-          {/* Mobile dropdown nav */}
-          {isMobile && (
-            <div className="fixed top-[4.5rem] left-0 right-0 z-30 bg-background border-b border-border px-4 py-2">
-              <button onClick={() => setMobileNavOpen(!mobileNavOpen)} className="w-full flex items-center justify-between text-sm text-foreground font-medium">
-                Jump to section <ChevronDown size={16} className={`transition-transform ${mobileNavOpen ? "rotate-180" : ""}`} />
-              </button>
-              {mobileNavOpen && (
-                <nav className="mt-2 space-y-1 pb-2">
-                  {sections.map((s) => (
-                    <a key={s.id} href={`#${s.id}`} onClick={() => setMobileNavOpen(false)} className="block px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
-                      {s.label}
-                    </a>
-                  ))}
-                </nav>
+      {/* 2. Program Pillars */}
+      <section id="program" className="py-16 md:py-20 bg-[hsl(var(--impact-cream))]">
+        <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+          {/* Program at a Glance */}
+          <div className="bg-white border border-border border-l-4 border-l-primary rounded-xl p-6 md:p-8 shadow-sm mb-10 md:mb-14">
+            <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-4">Program at a Glance</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+              {programGlance.map((g) => (
+                <div key={g.label} className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <g.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-foreground font-semibold text-sm">{g.label}</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed mt-0.5">{g.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <h2 className="font-serif text-2xl md:text-5xl font-bold text-foreground mb-8 md:mb-12 text-center">Program Pillars</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            {programPillars.map((d, idx) => (
+              <div key={d.label} className="bg-white border border-border rounded-xl p-4 md:p-6 shadow-sm">
+                <p className="text-impact-blue text-[11px] md:text-xs font-semibold uppercase tracking-[0.18em] md:tracking-widest mb-2">
+                  {String(idx + 1).padStart(2, "0")} &bull; {d.label}
+                </p>
+                <p className="text-foreground text-sm md:text-base leading-relaxed">{d.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Main film */}
+      <HubFilm title="The OPKT Story" cover={filmStill} onClick={() => openVideo(heroVimeoId)} />
+
+      {/* 4. Featured Testimonial */}
+      <section id="testimonials" className="py-20 bg-background">
+        <div className="container mx-auto px-6">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Participant Voices</h2>
+          <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-12">
+            Hearing directly from participants is the most powerful proof of impact. These are the voices that remind us why this work matters.
+          </p>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* Featured testimonial video (YouTube) */}
+            <div className="relative overflow-hidden rounded-xl bg-black lg:mt-8" style={{ aspectRatio: "16 / 9" }}>
+              {playing ? <iframe
+                src={`https://www.youtube-nocookie.com/embed/${featuredYouTubeId}?autoplay=1&rel=0`}
+                className="absolute inset-0 w-full h-full"
+                style={{ border: 0 }}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Featured OPKT Participant Testimonial"
+              /> : (
+                <button onClick={() => setPlaying(true)} className="relative w-full h-full flex gap-3 items-center justify-center text-white">
+                  <img loading="lazy" src={hubs.keeper.cover} alt="" className="absolute inset-0 w-full h-full object-cover opacity-40" />
+                  <span className="relative flex gap-3 items-center"><Play fill="currentColor" /> Watch participant testimonial</span>
+                </button>
               )}
             </div>
+
+            {/* Write-up */}
+            <div className="flex flex-col justify-center">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <Quote className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="font-serif text-2xl font-bold text-foreground">
+                  Why These Stories Matter
+                </h3>
+              </div>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  Every participant in the OPKT program arrived in Canada carrying uncertainty, resilience, and a story that deserves to be heard. These testimonials are not promotional content. They are real voices from real people sharing what it meant to find community, build skills, and regain confidence during one of the most difficult transitions of their lives.
+                </p>
+                <p>
+                  Hearing from participants directly is the strongest evidence that this program works. Their words carry a weight that no report or metric can replicate, and they remind us that behind every statistic is a human being rebuilding their life.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Testimonial Clips */}
+      <section id="clips" className="py-20 bg-[hsl(var(--impact-cream))]">
+        <div className="container mx-auto px-6">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Testimonial Clips</h2>
+          <p className="text-muted-foreground text-center max-w-xl mx-auto mb-8">
+            Testimonial clips from each session. Select a session to explore participant stories.
+          </p>
+
+          <LightTabBar tabs={clipTabs} activeTab={clipTab} onSelect={setClipTab} />
+
+          {currentClips.length > 0 ? (
+            <HubVideoClips
+              clips={currentClips}
+              onPlay={openVideo}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+            />
+          ) : (
+            <div className="text-center py-16 bg-white rounded-xl border border-border">
+              <Video className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
+              <p className="text-muted-foreground text-sm">
+                Video clips for this session are being uploaded to Vimeo.
+              </p>
+              <p className="text-muted-foreground/60 text-xs mt-1">
+                Check back soon for more participant stories.
+              </p>
+            </div>
           )}
+        </div>
+      </section>
 
-          {/* Main content */}
-          <main className={`flex-1 min-w-0 ${isMobile ? "pt-12" : ""}`}>
+      {/* 6. Photo Gallery (tabbed), DARK */}
+      <section id="photos" className="section-dark py-20">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
+            <h2 className="font-serif text-3xl md:text-5xl font-bold text-white text-center sm:text-left">Photo Gallery</h2>
+            <button
+              onClick={downloadAllPhotos}
+              disabled={zipping}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-white/20 text-white text-sm font-medium hover:bg-white/10 transition-colors disabled:opacity-50"
+            >
+              <Download size={16} />
+              {zipping ? `Zipping\u2026 ${zipProgress}%` : `Download All (${currentPhotos.length})`}
+            </button>
+          </div>
 
-            {/* 1. Overview */}
-            <section id="overview" className="py-16 md:py-28 bg-background">
-              <div className="container mx-auto px-4 sm:px-6 text-center max-w-3xl">
-                <motion.p variants={fadeIn} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-impact-blue uppercase tracking-widest text-xs mb-4">
-                  CAFCAN Social Services &bull; Impact Media Hub
-                </motion.p>
-                <motion.h1 variants={slideUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="font-serif text-3xl sm:text-4xl md:text-6xl font-bold text-foreground leading-tight mb-4">
-                  Our People's Keeper, Too
-                </motion.h1>
-                <motion.p variants={slideUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-muted-foreground text-base md:text-lg italic mb-6">
-                  Empowering African asylum seekers as they transition into life in Canada.
-                </motion.p>
-                <motion.p variants={slideUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-muted-foreground text-sm md:text-base leading-relaxed mb-6 max-w-2xl mx-auto">
-                  The Our People's Keeper, Too (OPKT) program is a culturally grounded, community-led initiative developed by CAFCAN Social Services to support Black African asylum seekers and refugees — including youth, women, men, and LGBTQ+ individuals — across the Greater Toronto Area (November 2025 – March 2026).
-                </motion.p>
-                <motion.p variants={slideUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-muted-foreground/80 text-sm leading-relaxed max-w-2xl mx-auto">
-                  Rooted in both professional expertise and lived experience, OPKT delivered an integrated model of support across six cohorts — addressing systemic barriers to economic integration through career exploration, employment readiness, health and wellness, digital literacy, entrepreneurship, and skilled trades exposure.
-                </motion.p>
-              </div>
-            </section>
+          <TabBar tabs={cohortTabs} activeTab={photoTab} onSelect={(id) => { setPhotoTab(id); setShowAllPhotos(false); }} />
 
-            {/* 2. Program Pillars */}
-            <section id="program" className="py-16 md:py-20 bg-[hsl(var(--impact-cream))]">
-              <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-                {/* Program at a Glance */}
-                <div className="bg-white border border-border border-l-4 border-l-primary rounded-xl p-6 md:p-8 shadow-sm mb-10 md:mb-14">
-                  <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-4">Program at a Glance</p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-                    {programGlance.map((g) => (
-                      <div key={g.label} className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                          <g.icon className="w-4 h-4 text-primary" />
-                        </div>
-                        <div>
-                          <p className="text-foreground font-semibold text-sm">{g.label}</p>
-                          <p className="text-muted-foreground text-sm leading-relaxed mt-0.5">{g.value}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          {currentPhotos.length > 0 ? (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                {visiblePhotos.map((photo, i) => (
+                  <div
+                    key={`${photoTab}-${i}`}
+                    className="group relative w-full overflow-hidden rounded-xl bg-white/5"
 
-                <h2 className="font-serif text-2xl md:text-5xl font-bold text-foreground mb-8 md:mb-12 text-center">Program Pillars</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                  {programPillars.map((d, idx) => (
-                    <div key={d.label} className="bg-white border border-border rounded-xl p-4 md:p-6 shadow-sm">
-                      <p className="text-impact-blue text-[11px] md:text-xs font-semibold uppercase tracking-[0.18em] md:tracking-widest mb-2">
-                        {String(idx + 1).padStart(2, "0")} &bull; {d.label}
-                      </p>
-                      <p className="text-foreground text-sm md:text-base leading-relaxed">{d.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 3. Hero Video */}
-            <section id="hero-video" className="section-dark py-20">
-              <div className="container mx-auto px-6 max-w-4xl">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-8 text-center">The OPKT Story</h2>
-                <div
-                  className="group relative overflow-hidden rounded-xl cursor-pointer bg-[hsl(var(--impact-dark))]"
-                  style={{ aspectRatio: "16 / 9" }}
-                  onClick={() => openVideo(heroVimeoId)}
-                >
-                  <iframe
-                    src={`https://player.vimeo.com/video/${heroVimeoId}?background=1&autoplay=1&loop=1&muted=1`}
-                    className="absolute pointer-events-none"
-                    style={{ border: 0, width: "140%", height: "140%", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}
-                    allow="autoplay"
-                    title="OPKT Program Story preview"
-                  />
-                  <div className="absolute inset-0 bg-[hsl(var(--impact-dark))]/30 group-hover:bg-[hsl(var(--impact-dark))]/60 transition-colors duration-300" />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-16 h-16 rounded-full bg-primary/80 backdrop-blur-sm flex items-center justify-center">
-                      <Play className="w-7 h-7 text-primary-foreground ml-1" fill="white" />
-                    </div>
-                  </div>
-                </div>
-                <p className="text-white/40 text-sm text-center mt-4">Click to play the full OPKT program story.</p>
-              </div>
-            </section>
-
-            {/* 4. Featured Testimonial */}
-            <section id="testimonials" className="py-20 bg-background">
-              <div className="container mx-auto px-6">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Participant Voices</h2>
-                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-12">
-                  Hearing directly from participants is the most powerful proof of impact. These are the voices that remind us why this work matters.
-                </p>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                  {/* Featured testimonial video (YouTube) */}
-                  <div className="relative overflow-hidden rounded-xl bg-black lg:mt-8" style={{ aspectRatio: "16 / 9" }}>
-                    <iframe
-                      src={`https://www.youtube.com/embed/${featuredYouTubeId}?rel=0&modestbranding=1`}
-                      className="absolute inset-0 w-full h-full"
-                      style={{ border: 0 }}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      title="Featured OPKT Participant Testimonial"
-                    />
-                  </div>
-
-                  {/* Write-up */}
-                  <div className="flex flex-col justify-center">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                        <Quote className="w-6 h-6 text-primary" />
-                      </div>
-                      <h3 className="font-serif text-2xl font-bold text-foreground">
-                        Why These Stories Matter
-                      </h3>
-                    </div>
-                    <div className="space-y-4 text-muted-foreground leading-relaxed">
-                      <p>
-                        Every participant in the OPKT program arrived in Canada carrying uncertainty, resilience, and a story that deserves to be heard. These testimonials are not promotional content. They are real voices from real people sharing what it meant to find community, build skills, and regain confidence during one of the most difficult transitions of their lives.
-                      </p>
-                      <p>
-                        Hearing from participants directly is the strongest evidence that this program works. Their words carry a weight that no report or metric can replicate, and they remind us that behind every statistic is a human being rebuilding their life.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 5. Testimonial Clips */}
-            <section id="clips" className="py-20 bg-[hsl(var(--impact-cream))]">
-              <div className="container mx-auto px-6">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Testimonial Clips</h2>
-                <p className="text-muted-foreground text-center max-w-xl mx-auto mb-8">
-                  Testimonial clips from each session. Select a session to explore participant stories.
-                </p>
-
-                <LightTabBar tabs={clipTabs} activeTab={clipTab} onSelect={setClipTab} />
-
-                {currentClips.length > 0 ? (
-                  <HubVideoClips
-                    clips={currentClips}
-                    onPlay={openVideo}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
-                  />
-                ) : (
-                  <div className="text-center py-16 bg-white rounded-xl border border-border">
-                    <Video className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-                    <p className="text-muted-foreground text-sm">
-                      Video clips for this session are being uploaded to Vimeo.
-                    </p>
-                    <p className="text-muted-foreground/60 text-xs mt-1">
-                      Check back soon for looping preview clips from each cohort.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* 6. Photo Gallery (tabbed), DARK */}
-            <section id="photos" className="section-dark py-20">
-              <div className="container mx-auto px-6">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
-                  <h2 className="font-serif text-3xl md:text-5xl font-bold text-white text-center sm:text-left">Photo Gallery</h2>
-                  <button
-                    onClick={downloadAllPhotos}
-                    disabled={zipping}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-white/20 text-white text-sm font-medium hover:bg-white/10 transition-colors disabled:opacity-50"
                   >
-                    <Download size={16} />
-                    {zipping ? `Zipping\u2026 ${zipProgress}%` : `Download All (${currentPhotos.length})`}
+                    <button onClick={() => openPhoto(i)} className="w-full">
+                      <img
+                        src={photo.thumb ?? photo.src}
+                        alt={photo.title || "OPKT program photo"}
+                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        decoding="async"
+                        loading="lazy"
+                      />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); downloadSinglePhoto(photo.src, photo.title); }}
+                      className="absolute top-2 right-2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 z-10"
+                      aria-label="Download photo"
+                    >
+                      <Download size={14} className="text-white" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {currentPhotos.length > INITIAL_PHOTOS_VISIBLE && (
+                <div className="mt-10 text-center">
+                  <button
+                    onClick={() => setShowAllPhotos((prev) => !prev)}
+                    className="btn-secondary !border-white/30 !text-white hover:!bg-white hover:!text-impact-dark"
+                  >
+                    {showAllPhotos ? "Show Fewer Photos" : `View All ${currentPhotos.length} Photos`}
                   </button>
                 </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-16 bg-white/5 rounded-xl border border-white/10">
+              <Images className="w-12 h-12 text-white/20 mx-auto mb-4" />
+              <p className="text-white/50 text-sm">No photos for this session yet.</p>
+            </div>
+          )}
+        </div>
+      </section>
 
-                <TabBar tabs={cohortTabs} activeTab={photoTab} onSelect={(id) => { setPhotoTab(id); setShowAllPhotos(false); }} />
+      {/* 7. Voices / Quotes */}
+      <section id="voices" className="py-20 bg-background">
+        <div className="container mx-auto px-6">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-12 text-center">Voices</h2>
+          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {quotes.map((q, i) => (
+              <motion.div key={i} variants={slideUp} className="bg-card border border-border rounded-sm p-6 space-y-3">
+                <p className="text-foreground italic text-sm leading-relaxed">"{q.text}"</p>
+                <div>
+                  <p className="text-foreground font-semibold text-sm">{q.name}</p>
+                  <span className="inline-block bg-impact-blue/10 text-impact-blue text-xs font-semibold px-2 py-0.5 rounded-sm mt-1">{q.role}</span>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
 
-                {currentPhotos.length > 0 ? (
-                  <>
-                    <div className="columns-1 sm:columns-2 lg:columns-3 [column-gap:1rem]">
-                      {visiblePhotos.map((photo, i) => (
-                        <div
-                          key={`${photoTab}-${i}`}
-                          className="group relative mb-4 w-full overflow-hidden rounded-xl bg-white/5"
-                          style={{ breakInside: "avoid" }}
-                        >
-                          <button onClick={() => openPhoto(i)} className="w-full">
-                            <img
-                              src={photo.src}
-                              alt={photo.title || "OPKT program photo"}
-                              className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                              decoding="async"
-                              loading="lazy"
-                            />
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); downloadSinglePhoto(photo.src, photo.title); }}
-                            className="absolute top-2 right-2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                            aria-label="Download photo"
-                          >
-                            <Download size={14} className="text-white" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    {currentPhotos.length > INITIAL_PHOTOS_VISIBLE && (
-                      <div className="mt-10 text-center">
-                        <button
-                          onClick={() => setShowAllPhotos((prev) => !prev)}
-                          className="btn-secondary !border-white/30 !text-white hover:!bg-white hover:!text-impact-dark"
-                        >
-                          {showAllPhotos ? "Show Fewer Photos" : `View All ${currentPhotos.length} Photos`}
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="text-center py-16 bg-white/5 rounded-xl border border-white/10">
-                    <Images className="w-12 h-12 text-white/20 mx-auto mb-4" />
-                    <p className="text-white/50 text-sm">No photos for this session yet.</p>
-                  </div>
-                )}
+      {/* 8. Partners */}
+      {/* 7b. Hiring Event & Community Job Fair */}
+      <section id="hiring-event" className="py-20 bg-[hsl(var(--impact-cream))]">
+        <div className="container mx-auto px-6 max-w-5xl">
+          <div className="text-center mb-10">
+            <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-3">Hiring Event & Community Job Fair · March 25, 2026</p>
+            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">The Bridge to Employment</h2>
+            <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-3xl mx-auto">
+              The OPKT program culminated in a large-scale Hiring Event and Community Job Fair, connecting trained participants directly to employers across five high-demand sectors. The event translated months of preparation into real interviews, real job offers, and lasting employer relationships.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
+            {hiringSectors.map((s) => (
+              <span key={s} className="px-4 py-2 rounded-full bg-white border border-border text-foreground text-sm font-medium">
+                {s}
+              </span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
+            {hiringOutcomes.map((o) => (
+              <div key={o.label} className="bg-white border border-border border-l-4 border-l-primary rounded-xl p-6 text-center">
+                <p className="font-serif text-4xl md:text-5xl font-bold text-impact-blue">{o.value}</p>
+                <p className="text-muted-foreground text-sm mt-2">{o.label}</p>
               </div>
-            </section>
+            ))}
+          </div>
 
-            {/* 7. Voices / Quotes */}
-            <section id="voices" className="py-20 bg-background">
-              <div className="container mx-auto px-6">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-12 text-center">Voices</h2>
-                <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {quotes.map((q, i) => (
-                    <motion.div key={i} variants={slideUp} className="bg-card border border-border rounded-sm p-6 space-y-3">
-                      <p className="text-foreground italic text-sm leading-relaxed">"{q.text}"</p>
-                      <div>
-                        <p className="text-foreground font-semibold text-sm">{q.name}</p>
-                        <span className="inline-block bg-impact-blue/10 text-impact-blue text-xs font-semibold px-2 py-0.5 rounded-sm mt-1">{q.role}</span>
-                      </div>
+          <p className="italic text-center text-muted-foreground text-sm md:text-base max-w-3xl mx-auto">
+            Expanded employer connections and referrals across all five sectors will continue to feed participant placements beyond the event itself.
+          </p>
+        </div>
+      </section>
+
+      {/* 7c. Key Outcomes & Impact */}
+      <section id="key-outcomes" className="py-20 bg-background">
+        <div className="container mx-auto px-6 max-w-6xl">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-12 text-center">Key Outcomes & Impact</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+            {keyOutcomes.map((card) => (
+              <div key={card.title} className="bg-white border border-border rounded-xl p-6 shadow-sm">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+                  <card.icon className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="font-serif text-lg md:text-xl font-bold text-foreground mb-3 leading-tight">{card.title}</h3>
+                <ul className="space-y-2">
+                  {card.bullets.map((b) => (
+                    <li key={b} className="text-muted-foreground text-sm leading-relaxed flex gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Partners (tiered) */}
+      <section id="partners" className="py-20 bg-background">
+        <div className="container mx-auto px-6 max-w-6xl">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Partners</h2>
+          <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-14">
+            Facilitators, employers, agencies, and community organizations who made the OPKT program possible.
+          </p>
+
+          <div className="space-y-12">
+            {partnerTiers.map((tier) => (
+              <div key={tier.label}>
+                <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-5 text-center md:text-left">
+                  {tier.label}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {tier.partners.map((p) => (
+                    <motion.div
+                      key={p.name}
+                      variants={slideUp}
+                      initial="hidden"
+                      whileInView="visible"
+                      viewport={{ once: true }}
+                      className="bg-white border border-border rounded-xl p-5"
+                    >
+                      <p className="font-serif text-base md:text-lg font-bold text-foreground leading-tight">{p.name}</p>
+                      <p className="text-muted-foreground text-xs md:text-sm mt-1.5 leading-relaxed">{p.role}</p>
                     </motion.div>
                   ))}
-                </motion.div>
-              </div>
-            </section>
-
-            {/* 8. Partners */}
-            {/* 7b. Hiring Event & Community Job Fair */}
-            <section id="hiring-event" className="py-20 bg-[hsl(var(--impact-cream))]">
-              <div className="container mx-auto px-6 max-w-5xl">
-                <div className="text-center mb-10">
-                  <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-3">Hiring Event & Community Job Fair · March 25, 2026</p>
-                  <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">The Bridge to Employment</h2>
-                  <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-3xl mx-auto">
-                    The OPKT program culminated in a large-scale Hiring Event and Community Job Fair, connecting trained participants directly to employers across five high-demand sectors. The event translated months of preparation into real interviews, real job offers, and lasting employer relationships.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-2 mb-10">
-                  {hiringSectors.map((s) => (
-                    <span key={s} className="px-4 py-2 rounded-full bg-white border border-border text-foreground text-sm font-medium">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
-                  {hiringOutcomes.map((o) => (
-                    <div key={o.label} className="bg-white border border-border border-l-4 border-l-primary rounded-xl p-6 text-center">
-                      <p className="font-serif text-4xl md:text-5xl font-bold text-impact-blue">{o.value}</p>
-                      <p className="text-muted-foreground text-sm mt-2">{o.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <p className="italic text-center text-muted-foreground text-sm md:text-base max-w-3xl mx-auto">
-                  Expanded employer connections and referrals across all five sectors will continue to feed participant placements beyond the event itself.
-                </p>
-              </div>
-            </section>
-
-            {/* 7c. Key Outcomes & Impact */}
-            <section id="key-outcomes" className="py-20 bg-background">
-              <div className="container mx-auto px-6 max-w-6xl">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-12 text-center">Key Outcomes & Impact</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-                  {keyOutcomes.map((card) => (
-                    <div key={card.title} className="bg-white border border-border rounded-xl p-6 shadow-sm">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                        <card.icon className="w-5 h-5 text-primary" />
-                      </div>
-                      <h3 className="font-serif text-lg md:text-xl font-bold text-foreground mb-3 leading-tight">{card.title}</h3>
-                      <ul className="space-y-2">
-                        {card.bullets.map((b) => (
-                          <li key={b} className="text-muted-foreground text-sm leading-relaxed flex gap-2">
-                            <span className="text-primary mt-1">•</span>
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
                 </div>
               </div>
-            </section>
-
-            {/* 8. Partners (tiered) */}
-            <section id="partners" className="py-20 bg-background">
-              <div className="container mx-auto px-6 max-w-6xl">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4 text-center">Partners</h2>
-                <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-14">
-                  Facilitators, employers, agencies, and community organizations who made the OPKT program possible.
-                </p>
-
-                <div className="space-y-12">
-                  {partnerTiers.map((tier) => (
-                    <div key={tier.label}>
-                      <p className="text-impact-blue uppercase tracking-widest text-xs font-semibold mb-5 text-center md:text-left">
-                        {tier.label}
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {tier.partners.map((p) => (
-                          <motion.div
-                            key={p.name}
-                            variants={slideUp}
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true }}
-                            className="bg-white border border-border rounded-xl p-5"
-                          >
-                            <p className="font-serif text-base md:text-lg font-bold text-foreground leading-tight">{p.name}</p>
-                            <p className="text-muted-foreground text-xs md:text-sm mt-1.5 leading-relaxed">{p.role}</p>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 10. Quick Outcomes, DARK */}
-            <section id="outcomes" className="section-dark py-20">
-              <div className="container mx-auto px-6">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-12 text-center">Quick Outcomes</h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                  {outcomes.map((o) => (
-                    <div key={o.label} className="bg-white/5 border border-white/10 rounded-sm p-6 text-center">
-                      <p className="font-serif text-3xl font-bold text-impact-blue">{o.value}</p>
-                      <p className="text-white/50 text-xs mt-1">{o.label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 10b. Program credits */}
-            <section className="section-dark py-10 border-t border-white/10">
-              <div className="container mx-auto px-6 text-center max-w-3xl">
-                <p className="italic text-white/50 text-xs md:text-sm leading-relaxed">
-                  Program designed and delivered by CAFCAN Program Coordinators Mansur Mussa, Patrick Nkugwa, and Martina Ambiri. November 2025 – March 2026.
-                </p>
-              </div>
-            </section>
-
-            {/* 11. Final CTA */}
-            <section className="section-dark py-24 border-t border-white/10">
-              <div className="container mx-auto px-6 text-center max-w-2xl">
-                <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-6">Build Your Impact Media Hub</h2>
-                <p className="text-white/60 mb-10">Let's turn your impact into a living, shareable media page.</p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  <Link to="/impact-media-hub" className="btn-secondary !border-white/30 !text-white hover:!bg-white hover:!text-impact-dark">Learn More</Link>
-                </div>
-              </div>
-            </section>
-          </main>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
+      {/* 10. Quick Outcomes, DARK */}
+      <section id="outcomes" className="section-dark py-20">
+        <div className="container mx-auto px-6">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-12 text-center">Quick Outcomes</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {outcomes.map((o) => (
+              <div key={o.label} className="bg-white/5 border border-white/10 rounded-sm p-6 text-center">
+                <p className="font-serif text-3xl font-bold text-impact-blue">{o.value}</p>
+                <p className="text-white/75 text-xs mt-1">{o.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10b. Program credits */}
+      <section className="section-dark py-10 border-t border-white/10">
+        <div className="container mx-auto px-6 text-center max-w-3xl">
+          <p className="italic text-white/75 text-xs md:text-sm leading-relaxed">
+            Program designed and delivered by CAFCAN Program Coordinators Mansur Mussa, Patrick Nkugwa, and Martina Ambiri. November 2025 – March 2026.
+          </p>
+        </div>
+      </section>
+
+      {/* 11. Final CTA */}
+      <section className="section-dark py-24 border-t border-white/10">
+        <div className="container mx-auto px-6 text-center max-w-2xl">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-6">Build Your Impact Media Hub</h2>
+          <p className="text-white/60 mb-10">Let's turn your impact into a living, shareable media page.</p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link to="/impact-media-hub" className="btn-secondary !border-white/30 !text-white hover:!bg-white hover:!text-impact-dark">Learn More</Link>
+          </div>
+        </div>
+      </section>
       <MediaLightbox
         items={allMedia}
         currentIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
       />
-    </Layout>
+    </HubLayout>
   );
 };
 

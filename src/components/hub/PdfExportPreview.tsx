@@ -29,7 +29,7 @@ const PdfExportPreview = ({
       <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg">
         {/* Header band */}
         <div className="bg-[hsl(var(--impact-dark))] px-8 py-6 text-center">
-          <p className="text-impact-blue uppercase tracking-widest text-[10px] mb-1">Impact Media Hub, PDF Export</p>
+          <p className="text-white uppercase tracking-widest text-[10px] mb-1">Impact Media Hub, PDF Export</p>
           <h3 className="font-serif text-xl md:text-2xl text-white font-bold leading-tight">{hubTitle}</h3>
           <p className="text-white/50 text-xs mt-1">{hubSubtitle}</p>
         </div>
@@ -50,7 +50,7 @@ const PdfExportPreview = ({
           {topQuotes.map((q, i) => (
             <div key={i} className="border-l-2 border-impact-blue pl-3">
               <p className="text-foreground text-xs italic leading-relaxed">"{q.text}"</p>
-              <p className="text-muted-foreground text-[10px] mt-0.5">,  {q.name}, {q.role}</p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">{q.name}, {q.role}</p>
             </div>
           ))}
         </div>
@@ -58,7 +58,7 @@ const PdfExportPreview = ({
         {/* Footer */}
         <div className="bg-muted/50 px-8 py-4 flex items-center justify-between">
           <p className="text-muted-foreground text-[10px]">Generated from Impact Media Hub • impactloop.ca</p>
-          <p className="text-muted-foreground text-[10px]">Page 1 of 2</p>
+          <p className="text-muted-foreground text-[10px]">Program summary</p>
         </div>
       </div>
 
@@ -70,7 +70,7 @@ const PdfExportPreview = ({
             className="btn-primary inline-flex items-center gap-2"
           >
             <FileDown className="w-4 h-4" />
-            {isDemoMode ? "Download PDF (Demo)" : "Download PDF"}
+            {isDemoMode ? "Download PDF (Demo)" : "Print or save PDF"}
           </button>
           {isDemoMode && (
             <p className="text-muted-foreground text-xs mt-3">Demo hub, PDF exports are available in real hubs.</p>
