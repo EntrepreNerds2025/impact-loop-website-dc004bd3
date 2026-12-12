@@ -1,0 +1,40 @@
+.hero { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: 7%; align-items: center; padding: 64px 0 80px; }
+.hero h1 { font-size: min(6.45vw,110px); margin: 24px 0; }
+.actions, .topline, .topline button, .score, .buttons, .example label { display: flex; align-items: center; gap: 12px; }
+.actions { margin: 30px 0; flex-wrap: wrap; gap: 22px; }
+.actions a:first-child { padding: 12px 18px; }
+.disclosure { color: #b2b1bd; font-size: 14px; max-width: 440px; }
+.example { padding: clamp(22px,3vw,50px); background: var(--paper); color: var(--ink); border-radius: 14px; }
+.topline, .score, .example label { justify-content: space-between; }
+.topline span { color: #5148a5; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+.topline button { font-size: 13px; gap: 5px; min-height: 38px; }
+.score { padding-top: 8px; }
+.score output { font-size: clamp(64px,6.5vw,115px); font-weight: 600; letter-spacing: -.07em; line-height: 1.06; }
+.score small { font-size: .28em; color: #62616d; letter-spacing: -.025em; }
+.score span { font-size: 14px; text-align: right; color: #535360; }
+.bar { background: #dcdce4; border-radius: 6px; height: 9px; margin: 18px 0 28px; }
+.bar span { display: block; background: #6054bd; border-radius: inherit; height: 100%; }
+.buttons { gap: 4px; padding: 5px; border-radius: 8px; margin-top: 9px; background: #e8e7ee; }
+.buttons button { flex: 1; font-size: 14px; height: 40px; border-radius: 5px; }
+.buttons button[aria-pressed=true] { background: var(--ink); color: white; }
+.note { font: italic 400 clamp(20px,1.65vw,28px)/1.2 "DM Serif Display",Georgia,serif; margin: 20px 0; min-height: 2.4em; }
+.example label, .example legend { font-size: 14px; font-weight: 600; }
+.example input { width: 100%; accent-color: #5148a5; height: 36px; cursor: pointer; }
+.help, .example details { font-size: 14px; color: #535360; }
+.example details { margin-top: 14px; }
+.example summary { color: #393280; font-weight: 600; }
+.example summary, .questions summary { cursor: pointer; }
+.questions details { border-top: var(--rule); }
+.questions details:last-child { border-bottom: var(--rule); }
+.questions summary { font-size: 19px; font-weight: 600; padding: 20px 0; }
+.questions summary:hover { color: var(--home-accent); }
+.questions p { line-height: 1.6; color: #d1d0d8; padding-bottom: 22px; }
+@media(max-width: 890px) {
+  .hero { grid-template-columns: 1fr; padding: 42px 0; gap: 30px; }
+  .hero h1 { font-size: clamp(45px,12vw,80px); }
+  .actions { margin: 22px 0; gap: 14px; }
+  .buttons button { font-size: 13px; }
+  .example { padding: 20px; }
+  .score span { font-size: 12px; }
+  .topline span { font-size: 10px; }
+}

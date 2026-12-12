@@ -167,3 +167,4 @@
   .clients img:last-child { width: 16%; }
   .service h3 { font-size: 20px; }
 }
+.header nav a[aria-current="page"] { color: var(--home-accent); }

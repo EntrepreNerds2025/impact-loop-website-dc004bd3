@@ -1,7 +1,11 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import Layout from "@/components/layout/Layout";
+import StepIndicator from "@/components/bookings/StepIndicator";
+import StudioLayout from "@/components/layout/StudioLayout";
+import ui from "@/components/home/Home.module.css";
+import s from "@/components/bookings/Booking.module.css";
 import {
+  BOOKING_STEPS,
   formatBookingDateTime,
   getCaseStudyForChallenge,
   getCallTypeConfig,
@@ -65,8 +69,8 @@ const BookingConfirmed = () => {
   const fullName = searchParams.get("name") || "there";
 
   const durationMinutes = getCallTypeConfig(callType || "diagnostic").durationMinutes;
-  const caseStudy = getCaseStudyForChallenge(challengeType);
-  const hasSchedule = Boolean(scheduled);
+  const caseStudy = getCaseStudyForChallenge(challengeType, callType);
+  const hasSchedule = Number.isFinite(Date.parse(scheduled));
 
   const formattedDateTime = useMemo(
     () => (hasSchedule ? formatBookingDateTime(scheduled) : ""),
@@ -74,10 +78,11 @@ const BookingConfirmed = () => {
   );
 
   return (
-    <Layout>
-      <section className="pt-32 pb-14 section-dark">
+    <StudioLayout>
+      <div className={ui.shell}><StepIndicator steps={BOOKING_STEPS} currentStep={4} /></div>
+      <section className="py-16">
         <div className="container mx-auto px-6 max-w-3xl text-center">
-          <p className="text-impact-blue uppercase tracking-widest text-xs mb-4">Booking Confirmed</p>
+          <p className={ui.eyebrow + " justify-center mb-4"}>Booking Confirmed</p>
           <h1 className="font-serif text-4xl md:text-6xl font-bold text-white mb-5">
             You're booked.
           </h1>
@@ -94,16 +99,16 @@ const BookingConfirmed = () => {
         </div>
       </section>
 
-      <section className="py-16 bg-background">
+      <section className={s.confirmed}>
         <div className="container mx-auto px-6 max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <div className="border border-border rounded-lg p-6">
               <h2 className="font-serif text-3xl text-foreground mb-3">Before your call</h2>
               <p className="text-muted-foreground mb-4">
-                Based on your intake, this case study is a strong fit to review before we speak:
+                Take a look before we meet and bring any questions about how this could work for your team.
               </p>
               <Link to={caseStudy.href} className="btn-primary inline-flex">
-                View: {caseStudy.title}
+                {caseStudy.title}
               </Link>
             </div>
 
@@ -118,7 +123,7 @@ const BookingConfirmed = () => {
                 <div>
                   <p className="text-xs uppercase tracking-widest text-impact-blue mb-1">Step 2</p>
                   <h3 className="font-semibold text-foreground mb-1">We Explore</h3>
-                  <p className="text-sm text-muted-foreground">We pressure-test options and identify leverage points.</p>
+                  <p className="text-sm text-muted-foreground">We discuss the options that fit your team and timeline.</p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-widest text-impact-blue mb-1">Step 3</p>
@@ -172,12 +177,12 @@ const BookingConfirmed = () => {
               Founder and Storytelling Director at Impact Loop.
             </p>
             <p className="text-sm text-muted-foreground">
-              This call is designed to give you clarity quickly and map the highest-leverage next move.
+              Bring one question you would like us to work through together.
             </p>
           </div>
         </div>
       </section>
-    </Layout>
+    </StudioLayout>
   );
 };
 

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, BrainCircuit, Calendar, Camera, CheckCircle2, Clock, MessageSquare, Repeat2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, BrainCircuit, Calendar, Camera, Clock, MessageSquare, Repeat2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import Layout from "@/components/layout/Layout";
+import StudioLayout from "@/components/layout/StudioLayout";
+import ui from "@/components/home/Home.module.css";
+import s from "@/components/bookings/Booking.module.css";
+import portrait from "@/assets/founder/rovonn-avatar.png";
 import { setSEO, resetSEO } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -30,18 +32,13 @@ const callTypeIcons = {
 
 const Bookings = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const preselectedCallType = useMemo(
-    () => normalizeCallType(searchParams.get("type")),
-    [searchParams],
-  );
+  const selectedCallType = normalizeCallType(searchParams.get("type"));
   const preselectedSessionType = searchParams.get("session");
 
-  const [selectedCallType, setSelectedCallType] = useState<BookingCallType | null>(
-    preselectedCallType,
-  );
-  const [currentStep, setCurrentStep] = useState(preselectedCallType ? 2 : 1);
+  const [scheduling, setScheduling] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [bookingLead, setBookingLead] = useState<BookingLeadRecord | null>(null);
   const [isCreatingBooking, setIsCreatingBooking] = useState(false);
 
@@ -55,24 +52,35 @@ const Bookings = () => {
     return resetSEO;
   }, []);
 
-  useEffect(() => {
-    if (!preselectedCallType) return;
-    setSelectedCallType(preselectedCallType);
-    setCurrentStep((prev) => (prev < 2 ? 2 : prev));
-  }, [preselectedCallType]);
-
   const selectedCallConfig = selectedCallType ? getCallTypeConfig(selectedCallType) : null;
-  const isSnapshot = (selectedCallType ?? preselectedCallType) === "strategy";
+  const currentStep = !selectedCallType ? 1 : scheduling && bookingLead?.call_type === selectedCallType ? 3 : 2;
+  const heading = useRef<HTMLHeadingElement>(null);
 
-  const handleSelectCallType = (callType: BookingCallType) => {
-    setSelectedCallType(callType);
-    setCurrentStep(2);
+  useEffect(() => {
+    setScheduling(false);
     setBookingLead(null);
-  };
+    setSaving(false);
+  }, [selectedCallType]);
+
+  useEffect(() => {
+    if (currentStep !== 1) {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [currentStep]);
+
+  function changeType(callType?: BookingCallType) {
+    const params = new URLSearchParams(searchParams);
+    if (callType) params.set("type", callType);
+    else params.delete("type");
+    if (callType !== "adapt-advisory") params.delete("session");
+    setSearchParams(params);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   const handleIntakeComplete = (lead: BookingLeadRecord) => {
     setBookingLead(lead);
-    setCurrentStep(3);
+    setScheduling(true);
   };
 
   const handleConfirmSlot = async (slot: AvailabilitySlot) => {
@@ -108,7 +116,6 @@ const Bookings = () => {
         meeting: booking.meeting_link || "",
       });
 
-      setCurrentStep(4);
       toast.success("Booking confirmed.");
       navigate(`/booking-confirmed?${params.toString()}`);
     } catch (error) {
@@ -119,167 +126,68 @@ const Bookings = () => {
     }
   };
 
-  const renderStepContent = () => {
-    if (currentStep === 1 || !selectedCallType) {
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          {BOOKING_CALL_TYPES.map((type) => {
-            const Icon = callTypeIcons[type.id];
-            return (
-              <div key={type.id} className="bg-background rounded-lg border border-border p-6">
-                <div className="w-12 h-12 rounded-lg bg-impact-blue/10 flex items-center justify-center mb-5">
-                  <Icon className="w-6 h-6 text-impact-blue" />
-                </div>
-                <h3 className="font-serif text-2xl font-semibold text-foreground mb-2">{type.title}</h3>
-                <p className="text-impact-blue text-sm font-medium mb-4">{type.durationLabel}</p>
-                <p className="text-muted-foreground text-sm mb-4">{type.description}</p>
-                <p className="text-muted-foreground/80 text-xs mb-6">
-                  <span className="font-semibold">Ideal for:</span> {type.ideal}
-                </p>
-                <button className="btn-primary w-full" onClick={() => handleSelectCallType(type.id)}>
-                  Choose This Call
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-
-    if (currentStep === 2) {
-      return (
-        <div className="space-y-5">
-          <div className="rounded-lg border border-border bg-background p-5">
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Selected Call Type</p>
-            <p className="font-serif text-2xl text-foreground">{selectedCallConfig?.title}</p>
-            <p className="text-sm text-muted-foreground mt-1">{selectedCallConfig?.durationLabel}</p>
-          </div>
-          <IntakeForm
-            callType={selectedCallType}
-            callDurationMin={selectedCallConfig?.durationMinutes || 45}
-            preselectedSessionType={preselectedSessionType}
-            onComplete={handleIntakeComplete}
-          />
-          {!preselectedCallType && (
-            <button
-              className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2"
-              onClick={() => setCurrentStep(1)}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to call types
-            </button>
-          )}
-        </div>
-      );
-    }
-
-    if (currentStep === 3) {
-      return (
-        <div className="space-y-5">
-          <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-800">
-            <p className="font-semibold inline-flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              Intake complete
-            </p>
-            <p className="mt-1">
-              Booking for <strong>{bookingLead?.full_name}</strong> at{" "}
-              <strong>{bookingLead?.organization}</strong>.
-            </p>
-          </div>
-
-          <AvailabilityPicker
-            durationMinutes={selectedCallConfig?.durationMinutes || bookingLead?.call_duration_min || 45}
-            onConfirm={handleConfirmSlot}
-            confirmLabel={isCreatingBooking ? "Booking..." : "Confirm Booking"}
-          />
-
-          <button
-            className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2"
-            onClick={() => setCurrentStep(2)}
-            disabled={isCreatingBooking}
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to intake
-          </button>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
   return (
-    <Layout>
-      <section className="pt-32 pb-20 bg-impact-dark">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <p className="text-impact-blue font-medium text-sm uppercase tracking-widest mb-4">
-              Start Here
-            </p>
-            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-              {isSnapshot ? (
-                <>
-                  Get Your Free <span className="text-gradient">Impact Readiness Snapshot</span>
-                </>
-              ) : (
-                <>
-                  Book Your <span className="text-gradient">{selectedCallConfig?.title ?? "Impact Loop Call"}</span>
-                </>
-              )}
+    <StudioLayout>
+      <div className={ui.shell}>
+        <StepIndicator steps={BOOKING_STEPS} currentStep={currentStep} />
+        <section className={s.booking}>
+          <div className={s.intro}>
+            <p className={ui.eyebrow}><span className={ui.mark} />Start a project</p>
+            <h1 ref={heading} tabIndex={-1}>
+              {selectedCallConfig ? selectedCallConfig.title : <>Let’s find the<br /><em>right call.</em></>}
             </h1>
-            <p className="text-white/70 text-lg leading-relaxed">
-              {isSnapshot
-                ? "Forty-five minutes on how you prove impact today — what you can already show funders, where the gaps are, and your shortest path to auditable evidence. You leave with a roadmap, whether we work together or not."
-                : selectedCallConfig?.description ?? "Choose a call, tell us about your work and reserve a time."}
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-20 section-cream">
-        <div className="container mx-auto px-6 max-w-6xl space-y-8">
-          <StepIndicator steps={BOOKING_STEPS} currentStep={currentStep} />
-          {renderStepContent()}
-        </div>
-      </section>
-
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-impact-dark mb-6">
-              What to Expect
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-              {(isSnapshot
-                ? [
-                    ["We Listen", "Your programs, your funders, and how you report today — in your words."],
-                    ["We Assess", "Your current evidence against what funders actually require — where you're strong, where the gaps are."],
-                    ["You Keep the Snapshot", "Gaps, quick wins, and a measurement roadmap that's yours whether we work together or not."],
-                  ]
-                : [
-                    ["We Listen", "You share your current goals, context, and what your team is trying to move forward."],
-                    ["We Explore", "Together, we look at whether capture, visibility, ADAPT, or a combined path makes the most sense."],
-                    ["We Recommend", "You leave with clear next steps and a practical direction forward."],
-                  ]
-              ).map(([title, body], i) => (
-                <div key={title}>
-                  <div className="w-8 h-8 rounded-full bg-impact-blue text-white flex items-center justify-center font-bold mb-4">
-                    {i + 1}
-                  </div>
-                  <h4 className="font-semibold text-impact-dark mb-2">{title}</h4>
-                  <p className="text-impact-dark/60 text-sm">{body}</p>
-                </div>
-              ))}
+            {selectedCallConfig && <strong>{selectedCallConfig.durationLabel}</strong>}
+            <p>{selectedCallConfig?.description ?? "Choose the conversation that fits your project. You’ll share a few details, then pick a time that works for you."}</p>
+            {selectedCallType === "strategy" && <p>You’ll leave with a plan for what to measure next, whether or not you work with us.</p>}
+            {selectedCallConfig && currentStep === 2 && (
+              <button className={ui.underline} onClick={() => changeType()} disabled={saving}>
+                <ArrowLeft /> Change call type
+              </button>
+            )}
+            <div className={s.host}>
+              <img src={portrait} alt="" />
+              <p>Rovonn Russell<span>Founder, Impact Loop</span></p>
             </div>
           </div>
-        </div>
-      </section>
-    </Layout>
+          {!selectedCallType ? (
+            <div className={s.options}>
+              {BOOKING_CALL_TYPES.map(type => {
+                const Icon = callTypeIcons[type.id];
+                return (
+                  <button key={type.id} onClick={() => changeType(type.id)}>
+                    <Icon aria-hidden />
+                    <span>
+                      <strong>{type.title}</strong>
+                      <small>{type.durationLabel}</small>
+                      {type.description}
+                    </span>
+                    <ArrowUpRight aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={s.panel}>
+              <div hidden={currentStep !== 2}>
+                <IntakeForm key={selectedCallType} callType={selectedCallType}
+                  callDurationMin={selectedCallConfig.durationMinutes} onSaving={setSaving}
+                  preselectedSessionType={preselectedSessionType} onComplete={handleIntakeComplete} />
+              </div>
+              {currentStep === 3 && (
+                <>
+                  <AvailabilityPicker durationMinutes={selectedCallConfig.durationMinutes}
+                    onConfirm={handleConfirmSlot} confirmLabel={isCreatingBooking ? "Booking…" : "Confirm booking"} />
+                  <button className={s.edit} onClick={() => setScheduling(false)} disabled={isCreatingBooking}>
+                    <ArrowLeft size={17} /> Review your details
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+        <p className={s.contact}>Not sure which call to choose? <a href="mailto:info@impactloop.ca">Email info@impactloop.ca</a></p>
+      </div>
+    </StudioLayout>
   );
 };
 

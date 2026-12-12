@@ -1,0 +1,52 @@
+.booking { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 7%; padding: 56px 0; align-items: start; }
+.steps, .steps li, .steps span, .host, .options button, .edit { display: flex; align-items: center; }
+.steps { justify-content: space-between; gap: 16px; padding: 26px 0; border-bottom: var(--rule); }
+.steps li { gap: 12px; color: #b6b6c3; font-size: 14px; }
+.steps span { width: 30px; height: 30px; border: 1px solid #ffffff55; border-radius: 50%; justify-content: center; }
+.steps [aria-current] { color: var(--home-accent); font-weight: 600; }
+.steps [aria-current] span { background: var(--home-accent); color: var(--ink); }
+.intro h1 { font-size: clamp(44px,5vw,86px); letter-spacing: -.067em; margin: 25px 0; outline: none; }
+.intro h1 em { font: italic 400 1.1em/.95 "DM Serif Display", Georgia, serif; color: var(--home-accent); }
+.intro > strong { color: var(--home-accent); }
+.intro > p:not(:first-child) { max-width: 455px; font-size: 18px; color: #cac9d0; margin-top: 16px; }
+.host { gap: 15px; margin-top: 40px; }
+.host img { width: 58px; height: 58px; object-fit: cover; border-radius: 50%; }
+.host span { display: block; font-size: 14px; color: #bbbcc5; }
+.intro button { margin-top: 26px; }
+.options button { width: 100%; padding: 24px 0; border-top: var(--rule); align-items: start; gap: clamp(16px,2vw,32px); text-align: left; }
+.options button:last-child { border-bottom: var(--rule); }
+.options svg { color: var(--home-accent); flex: none; margin-top: 4px; }
+.options span { flex: 1; color: #c1c1cb; }
+.options strong { display: block; font-size: clamp(21px,1.75vw,30px); letter-spacing: -.036em; line-height: 1.15; color: white; }
+.options button:hover strong { color: var(--home-accent); }
+.options small { margin: 8px 0; display: block; color: var(--home-accent); font-size: 14px; }
+.confirmed { padding: 56px 0; background: var(--paper); color: var(--ink); }
+.panel { min-width: 0; background: #fff; border-radius: 12px; overflow-wrap: anywhere; color: var(--ink); }
+.panel :is(input, textarea, select) { font-size: 16px; border-color: #b9b9c2; min-width: 0; }
+.panel :is(input, textarea, select):focus { outline: 2px solid #5751bb; }
+.panel button[type=submit], .panel :global(.btn-primary), .confirmed :global(.btn-primary) {
+  padding: 14px 21px; background: var(--ink); color: white; text-transform: none; letter-spacing: normal;
+  font-size: 16px; font-weight: 600; border-radius: 6px;
+}
+.panel button[type=submit]:hover, .confirmed :global(.btn-primary):hover { background: #343345; }
+.edit { color: #33324f; gap: 9px; margin: 18px 24px; font-weight: 600; }
+.contact { border-top: var(--rule); padding: 32px 0; color: #bdbcc6; }
+.contact a { color: white; border-bottom: 1px solid; }
+@media (max-width: 860px) {
+  .booking { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 34px 0; }
+  .host { display: none; }
+  .intro h1 { margin: 18px 0; }
+  .intro > p:not(:first-child) { font-size: 16px; max-width: none; }
+  .steps { gap: 8px; }
+  .steps li { font-size: 12px; gap: 7px; }
+}
+@media (max-width: 600px) {
+  .steps li { flex-direction: column; text-align: center; font-size: 11px; width: 24%; line-height: 1.25; }
+  .steps { align-items: start; padding: 16px 0; }
+  .options button { gap: 14px; }
+  .options svg { width: 20px; }
+  .options span { font-size: 15px; }
+  .panel form { padding: 20px 16px; }
+  .panel select { text-overflow: ellipsis; }
+  .panel button[type=submit] { width: 100%; }
+}

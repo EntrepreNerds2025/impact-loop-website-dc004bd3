@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import Layout from "@/components/layout/Layout";
+import StudioLayout from "@/components/layout/StudioLayout";
 import { setSEO, resetSEO } from "@/lib/seo";
 import specSource from "@/content/impact-loop-standard-v1.md?raw";
 
@@ -24,14 +24,14 @@ const StandardSpec = () => {
   }, []);
 
   return (
-    <Layout>
-      <main className="bg-background text-foreground">
+    <StudioLayout>
+      <div className="bg-background text-foreground">
         {/* slim hero */}
         <section className="bg-[hsl(var(--impact-dark))] text-white">
-          <div className="container mx-auto px-6 pb-14 pt-32 md:pt-36">
+          <div className="container mx-auto px-6 pb-14 pt-12">
             <Link
               to="/impact-standard"
-              className="inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-white"
+              className="flex w-fit items-center gap-2 text-sm text-white/70 transition hover:text-white"
             >
               <ArrowLeft size={15} /> The Impact Loop Standard
             </Link>
@@ -55,7 +55,7 @@ const StandardSpec = () => {
             remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ children }) => (
-                <h1 className="mb-2 mt-10 font-serif text-3xl font-bold first:mt-0">{children}</h1>
+                <h2 className="mb-2 mt-10 font-serif text-3xl font-bold first:mt-0">{children}</h2>
               ),
               h2: ({ children }) => (
                 <h2 className="mb-4 mt-12 border-b border-border pb-2 font-serif text-2xl font-bold">
@@ -155,8 +155,8 @@ const StandardSpec = () => {
             </div>
           </div>
         </section>
-      </main>
-    </Layout>
+      </div>
+    </StudioLayout>
   );
 };
 

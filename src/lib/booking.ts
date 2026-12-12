@@ -187,7 +187,7 @@ export const CASE_STUDY_BY_CHALLENGE: Record<string, { title: string; href: stri
   },
   "We need to capture a program, event, or story": {
     title: "Black Creek: Black History Month",
-    href: "/work",
+    href: "/work/black-creek-bhm",
   },
   "We need more consistent visibility": {
     title: "Black Creek BHM Media Hub",
@@ -199,11 +199,11 @@ export const CASE_STUDY_BY_CHALLENGE: Record<string, { title: string; href: stri
   },
   "We need a program captured": {
     title: "EmployNext: Youth Trades Program",
-    href: "/work",
+    href: "/work/employnext-youth-trades",
   },
   "We need an event or community moment documented": {
     title: "Black Creek: Black History Month",
-    href: "/work",
+    href: "/work/black-creek-bhm",
   },
   "We want to understand where AI fits into our work": {
     title: "ADAPT AI Training",
@@ -211,11 +211,11 @@ export const CASE_STUDY_BY_CHALLENGE: Record<string, { title: string; href: stri
   },
   "We need a film or video to build trust with funders": {
     title: "CafCan: Our People's Keeper",
-    href: "/work",
+    href: "/work/cafcan-opkt",
   },
   "We need a content system, not just a one-off project": {
     title: "Lakeridge Health: I Belong Initiative",
-    href: "/work",
+    href: "/work/lakeridge-i-belong",
   },
   "We need to communicate ESG or impact to stakeholders": {
     title: "Reddit AI Search Event",
@@ -223,16 +223,19 @@ export const CASE_STUDY_BY_CHALLENGE: Record<string, { title: string; href: stri
   },
   "We need help building internal storytelling capacity": {
     title: "EmployNext: Youth Trades Program",
-    href: "/work",
-  },
-  "Something else": {
-    title: "Hair for Self-Esteem",
-    href: "/work",
+    href: "/work/employnext-youth-trades",
   },
 };
 
-export const getCaseStudyForChallenge = (challengeType?: string | null) =>
-  CASE_STUDY_BY_CHALLENGE[challengeType || ""] || CASE_STUDY_BY_CHALLENGE["Something else"];
+export function getCaseStudyForChallenge(challengeType?: string | null, callType?: BookingCallType | null) {
+  if (challengeType && Object.prototype.hasOwnProperty.call(CASE_STUDY_BY_CHALLENGE, challengeType)) {
+    return CASE_STUDY_BY_CHALLENGE[challengeType];
+  }
+  if (callType === "adapt-advisory") return { title: "ADAPT AI Training", href: "/adapt-ai-training" };
+  if (callType === "strategy") return { title: "The Impact Loop Standard", href: "/impact-standard" };
+  if (callType === "visibility") return { title: "Impact Visibility System", href: "/impact-visibility-system" };
+  return { title: "Film library", href: "/work" };
+}
 
 export function trackBookingEvent(eventName: string, payload?: Record<string, unknown>) {
   if (typeof window === "undefined") return;

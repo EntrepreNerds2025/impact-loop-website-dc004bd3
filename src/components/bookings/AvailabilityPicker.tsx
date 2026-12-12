@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,7 +51,7 @@ const AvailabilityPicker = ({
     [],
   );
 
-  const loadAvailability = async () => {
+  const loadAvailability = useCallback(async () => {
     setIsLoading(true);
     try {
       const now = new Date();
@@ -87,11 +87,11 @@ const AvailabilityPicker = ({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [durationMinutes]);
 
   useEffect(() => {
     loadAvailability();
-  }, [durationMinutes]);
+  }, [loadAvailability]);
 
   const selectedDay = availability.find((day) => day.date === selectedDate) || null;
 
@@ -135,7 +135,7 @@ const AvailabilityPicker = ({
         </div>
       ) : (
         <>
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-5">
+          <div role="group" aria-label="Available dates" className="flex gap-2 overflow-x-auto pb-2 mb-5">
             {availability.map((day) => {
               const isActive = day.date === selectedDate;
               const hasSlots = day.slots.length > 0;
@@ -143,6 +143,8 @@ const AvailabilityPicker = ({
               return (
                 <button
                   key={day.date}
+                  aria-pressed={isActive}
+                  disabled={isSubmitting}
                   type="button"
                   onClick={() => {
                     setSelectedDate(day.date);
@@ -178,6 +180,8 @@ const AvailabilityPicker = ({
                 return (
                   <button
                     key={slot.start_utc}
+                    aria-pressed={isSelected}
+                    disabled={isSubmitting}
                     type="button"
                     onClick={() => setSelectedSlot(slot)}
                     className={`rounded-md border px-4 py-3 text-sm text-left transition ${

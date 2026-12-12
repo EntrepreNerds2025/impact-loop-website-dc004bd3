@@ -17,6 +17,7 @@ type IntakeFormProps = {
   callDurationMin: number;
   preselectedSessionType?: string | null;
   onComplete: (lead: BookingLeadRecord) => void;
+  onSaving: (busy: boolean) => void;
 };
 
 const sessionParamToLabel = (value?: string | null) => {
@@ -28,7 +29,8 @@ const sessionParamToLabel = (value?: string | null) => {
   return "";
 };
 
-const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onComplete }: IntakeFormProps) => {
+const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onComplete, onSaving }: IntakeFormProps) => {
+  const [savedLead, setSavedLead] = useState<BookingLeadRecord | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<IntakePayload>({
     full_name: "",
@@ -50,6 +52,7 @@ const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onCompl
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = event.target;
+    setSavedLead(null);
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -69,6 +72,11 @@ const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onCompl
       return;
     }
 
+    if (savedLead) {
+      onComplete(savedLead);
+      return;
+    }
+    onSaving(true);
     setIsSubmitting(true);
 
     try {
@@ -95,7 +103,7 @@ const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onCompl
         },
       };
 
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("booking_leads")
         .insert(payload)
         .select(
@@ -107,6 +115,7 @@ const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onCompl
         throw error || new Error("Failed to save booking intake.");
       }
 
+      setSavedLead(data as BookingLeadRecord);
       onComplete(data as BookingLeadRecord);
       if (isAdaptAdvisory) {
         trackBookingEvent("adapt_advisory_form_submitted", {
@@ -122,177 +131,189 @@ const IntakeForm = ({ callType, callDurationMin, preselectedSessionType, onCompl
       toast.error(message);
     } finally {
       setIsSubmitting(false);
+      onSaving(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="bg-background rounded-xl border border-border p-6 md:p-8 space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="full_name" className="block text-sm font-medium text-foreground mb-2">
-            Full Name <span className="text-destructive">*</span>
-          </label>
-          <input
-            id="full_name"
-            name="full_name"
-            type="text"
-            required
-            value={form.full_name}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-            placeholder="Jane Doe"
-          />
+      <p className="text-sm text-muted-foreground">Fields marked * are required.</p>
+      <fieldset className="space-y-5 min-w-0" disabled={isSubmitting}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="full_name" className="block text-sm font-medium text-foreground mb-2">
+              Full Name <span className="text-destructive">*</span>
+            </label>
+            <input
+              id="full_name"
+              name="full_name"
+              autoComplete="name"
+              type="text"
+              required
+              value={form.full_name}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder="Jane Doe"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+              Email <span className="text-destructive">*</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              autoComplete="email"
+              type="email"
+              required
+              value={form.email}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder="you@example.com"
+            />
+          </div>
         </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-            Email <span className="text-destructive">*</span>
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-            placeholder="you@example.com"
-          />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="organization" className="block text-sm font-medium text-foreground mb-2">
-            Organization <span className="text-destructive">*</span>
-          </label>
-          <input
-            id="organization"
-            name="organization"
-            type="text"
-            required
-            value={form.organization}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-            placeholder="Organization name"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="organization" className="block text-sm font-medium text-foreground mb-2">
+              Organization <span className="text-destructive">*</span>
+            </label>
+            <input
+              id="organization"
+              name="organization"
+              autoComplete="organization"
+              type="text"
+              required
+              value={form.organization}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder="Organization name"
+            />
+          </div>
+          <div>
+            <label htmlFor="organization_website" className="block text-sm font-medium text-foreground mb-2">
+              Organization Website
+            </label>
+            <input
+              id="organization_website"
+              name="organization_website"
+              autoComplete="url"
+              type="url"
+              value={form.organization_website || ""}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder="https://example.org"
+            />
+          </div>
         </div>
-        <div>
-          <label htmlFor="organization_website" className="block text-sm font-medium text-foreground mb-2">
-            Organization Website
-          </label>
-          <input
-            id="organization_website"
-            name="organization_website"
-            type="url"
-            value={form.organization_website || ""}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-            placeholder="https://example.org"
-          />
-        </div>
-      </div>
 
-      <div>
-        <label htmlFor="challenge_type" className="block text-sm font-medium text-foreground mb-2">
-          {isAdaptAdvisory ? "What do you want help understanding or improving with AI?" : "What's the main focus right now?"} <span className="text-destructive">*</span>
-        </label>
-        <select
-          id="challenge_type"
-          name="challenge_type"
-          required
-          value={form.challenge_type}
-          onChange={handleChange}
-          className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-        >
-          <option value="" disabled>
-            Select challenge type
-          </option>
-          {challengeOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
+        <div>
+          <label htmlFor="challenge_type" className="block text-sm font-medium text-foreground mb-2">
+            {isAdaptAdvisory ? "What do you want help understanding or improving with AI?" : "What's the main focus right now?"} <span className="text-destructive">*</span>
+          </label>
+          <select
+            id="challenge_type"
+            name="challenge_type"
+            required
+            value={form.challenge_type}
+            onChange={handleChange}
+            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            <option value="" disabled>
+              Select challenge type
             </option>
-          ))}
-        </select>
-      </div>
-
-      {isAdaptAdvisory && (
-        <div>
-          <label htmlFor="preferred_session_type" className="block text-sm font-medium text-foreground mb-2">
-            Preferred session type
-          </label>
-          <select
-            id="preferred_session_type"
-            name="preferred_session_type"
-            value={form.preferred_session_type || ""}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            <option value="">Not selected</option>
-            {ADAPT_SESSION_TYPE_OPTIONS.map((option) => (
+            {challengeOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
             ))}
           </select>
         </div>
-      )}
 
-      <div>
-        <label htmlFor="project_context" className="block text-sm font-medium text-foreground mb-2">
-          {isAdaptAdvisory ? "What should we know about your team or workflow?" : "What should we know before the call?"}
-        </label>
-        <textarea
-          id="project_context"
-          name="project_context"
-          value={form.project_context || ""}
-          onChange={handleChange}
-          rows={4}
-          className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-          placeholder={isAdaptAdvisory ? "Example: We want to save time on reports, stakeholder updates, internal notes, or content workflows." : "Share timeline, goals, context, or anything you want us to understand."}
-        />
-      </div>
+        {isAdaptAdvisory && (
+          <div>
+            <label htmlFor="preferred_session_type" className="block text-sm font-medium text-foreground mb-2">
+              Preferred session type
+            </label>
+            <select
+              id="preferred_session_type"
+              name="preferred_session_type"
+              value={form.preferred_session_type || ""}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <option value="">Not selected</option>
+              {ADAPT_SESSION_TYPE_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="budget_range" className="block text-sm font-medium text-foreground mb-2">
-            Level of support you are considering
-          </label>
-          <select
-            id="budget_range"
-            name="budget_range"
-            value={form.budget_range || ""}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            <option value="">Not selected</option>
-            {SUPPORT_LEVEL_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="referral_source" className="block text-sm font-medium text-foreground mb-2">
-            How did you find us?
-          </label>
-          <select
-            id="referral_source"
-            name="referral_source"
-            value={form.referral_source || ""}
-            onChange={handleChange}
-            className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            <option value="">Not selected</option>
-            {REFERRAL_SOURCE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+        <details className="group">
+          <summary className="cursor-pointer font-semibold">Add project details (optional)</summary>
+          <div className="mt-5 space-y-5">
+            <div>
+              <label htmlFor="project_context" className="block text-sm font-medium text-foreground mb-2">
+                {isAdaptAdvisory ? "What should we know about your team or workflow?" : "What should we know before the call?"}
+              </label>
+              <textarea
+                id="project_context"
+                name="project_context"
+                value={form.project_context || ""}
+                onChange={handleChange}
+                rows={4}
+                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                placeholder={isAdaptAdvisory ? "Example: We want to save time on reports, stakeholder updates, internal notes, or content workflows." : "Share timeline, goals, context, or anything you want us to understand."}
+              />
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label htmlFor="budget_range" className="block text-sm font-medium text-foreground mb-2">
+                  Level of support you are considering
+                </label>
+                <select
+                  id="budget_range"
+                  name="budget_range"
+                  value={form.budget_range || ""}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="">Not selected</option>
+                  {SUPPORT_LEVEL_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="referral_source" className="block text-sm font-medium text-foreground mb-2">
+                  How did you find us?
+                </label>
+                <select
+                  id="referral_source"
+                  name="referral_source"
+                  value={form.referral_source || ""}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="">Not selected</option>
+                  {REFERRAL_SOURCE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+      </fieldset>
       <button
         type="submit"
         disabled={isSubmitting}
