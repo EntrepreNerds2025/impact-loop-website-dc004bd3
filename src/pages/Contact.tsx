@@ -1,3 +1,4 @@
+import { clearReceipt, inquiryReceipt } from "@/lib/inquiry-receipt";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
@@ -52,70 +53,27 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      // Save to database
-      const { error: dbError } = await supabase
-        .from("contact_submissions")
-        .insert({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          organization: form.organization.trim() || null,
-          service_interest: form.service_interest,
-          message: form.message.trim(),
-        });
-
-      if (dbError) throw dbError;
-
-      // Send internal alert + submitter confirmation
-      try {
-        await supabase.functions.invoke("send-lead-emails", {
-          body: {
-            source: "contact",
-            lead_id: `${form.email.trim()}-${Date.now()}`,
-            submitter: {
-              name: form.name.trim(),
-              email: form.email.trim(),
-              organization: form.organization.trim() || undefined,
-            },
-            details: {
-              "Service Interest": form.service_interest,
-              Message: form.message.trim(),
-            },
-          },
-        });
-      } catch {
-        console.warn("Lead emails could not be sent.");
+      const body = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        organization: form.organization.trim(),
+        service_interest: form.service_interest,
+        message: form.message.trim(),
+      };
+      const request_id = await inquiryReceipt(body);
+      const { data, error } = await supabase.functions.invoke("submit-contact-inquiry", {
+        body: { ...body, request_id },
+      });
+      if (error || data?.error || data?.saved !== true || data.success !== true || data.receipt !== request_id) {
+        throw new Error("No matching receipt");
       }
-
-      // POST to CRM
-      const crmRes = await fetch(
-        "https://oyjbpxdcazamsdtrrmey.supabase.co/functions/v1/receive-inquiry",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey:
-              "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95amJweGRjYXphbXNkdHJybWV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMjM0MTgsImV4cCI6MjA4Nzc5OTQxOH0.n-j0RqwqckV3kisVL-JnjDx84AEOGUKY6SWxnLFUjmE",
-          },
-          body: JSON.stringify({
-            first_name: form.name.trim(),
-            email: form.email.trim(),
-            company_name: form.organization.trim() || undefined,
-            service_interest: form.service_interest,
-            message: form.message.trim(),
-            business_unit: "impact_loop",
-          }),
-        }
-      );
-
-      if (!crmRes.ok) {
-        throw new Error("CRM submission failed");
-      }
+      clearReceipt();
 
       toast.success("Thank you! We'll be in touch soon.");
       setForm({ name: "", email: "", organization: "", service_interest: "", message: "" });
     } catch (err) {
       console.error(err);
-      toast.error("Something went wrong. Please try again.");
+      toast.error("We couldn’t confirm receipt. Your details are still here. Retry or email rovonn@impactloop.ca.");
     } finally {
       setIsSubmitting(false);
     }

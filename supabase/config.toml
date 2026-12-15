@@ -1,1 +1,8 @@
 project_id = "vmlmdyoedicwdkbtenaf"
+
+[functions.submit-contact-inquiry]
+verify_jwt = false
+
+# Worker validates an independent server credential.
+[functions.inquiry-retry]
+verify_jwt = false
