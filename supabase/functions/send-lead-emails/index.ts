@@ -158,7 +158,7 @@ serve(async (req) => {
     try {
       await sendResend({
         source: body.source,
-        to: body.source === "contact" ? "rovonnrussell@gmail.com" : INTERNAL,
+        to: body.source === "contact" ? "info@impactloop.ca" : INTERNAL,
         subject: `New Lead: ${subjectLabel} — ${body.submitter.name}`,
         html: internalHtml(body),
         replyTo: body.submitter.email,
