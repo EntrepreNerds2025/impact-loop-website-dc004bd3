@@ -35,7 +35,7 @@ const SOURCE_META: Record<Source, { label: string; confirmationLead: string; con
     label: "Contact Form",
     confirmationLead: "Thanks for reaching out to Impact Loop.",
     confirmationBody:
-      "We've received your message and Rovonn will personally review it. You'll hear back within 1–2 business days. In the meantime, feel free to explore our work or book a story call.",
+      "Thanks for telling us about your project. Rovonn will review your inquiry and follow up with next steps.",
   },
   "adapt-readiness": {
     label: "ADAPT Readiness Score",
@@ -153,7 +153,7 @@ serve(async (req) => {
 
     try {
       await sendResend({
-        to: INTERNAL,
+        to: body.source === "contact" ? "rovonnrussell@gmail.com" : INTERNAL,
         subject: `New Lead: ${subjectLabel} — ${body.submitter.name}`,
         html: internalHtml(body),
         replyTo: body.submitter.email,

@@ -103,7 +103,8 @@ const Contact = () => {
 
       // The insert is durable. A delivery outage must not prompt another insert.
       const [email, sync] = await Promise.allSettled([mail, crm]);
-      if (email.status === "rejected" || email.value.error || sync.status === "rejected" || !sync.value.ok) {
+      if (email.status === "rejected" || email.value.error || email.value.data?.success !== true ||
+          email.value.data?.warnings?.length || sync.status === "rejected" || !sync.value.ok) {
         toast.warning("Inquiry saved. Delivery could not be fully confirmed. For urgent requests, call 647-832-9775.");
       } else {
 
