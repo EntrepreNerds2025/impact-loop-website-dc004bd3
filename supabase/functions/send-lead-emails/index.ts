@@ -99,15 +99,17 @@ const confirmationHtml = (p: Payload) => {
 };
 
 const sendResend = async (params: {
-  from: string;
+  source: Source;
   to: string;
   subject: string;
   html: string;
   replyTo?: string;
   idempotencyKey?: string;
 }) => {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) throw new Error("RESEND_API_KEY not configured");
+  const contact = params.source === "contact";
+  const keyName = contact ? "CONTACT_RESEND_API_KEY" : "RESEND_API_KEY";
+  const apiKey = Deno.env.get(keyName);
+  if (!apiKey) throw new Error(keyName + " not configured");
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -119,7 +121,7 @@ const sendResend = async (params: {
     method: "POST",
     headers,
     body: JSON.stringify({
-      from: params.from,
+      from: contact ? CONTACT_FROM : FROM,
       to: [params.to],
       subject: params.subject,
       html: params.html,
@@ -155,7 +157,7 @@ serve(async (req) => {
 
     try {
       await sendResend({
-        from: body.source === "contact" ? CONTACT_FROM : FROM,
+        source: body.source,
         to: body.source === "contact" ? "rovonnrussell@gmail.com" : INTERNAL,
         subject: `New Lead: ${subjectLabel} — ${body.submitter.name}`,
         html: internalHtml(body),
@@ -169,7 +171,7 @@ serve(async (req) => {
 
     try {
       await sendResend({
-        from: body.source === "contact" ? CONTACT_FROM : FROM,
+        source: body.source,
         to: body.submitter.email,
         subject: `${meta.confirmationLead}`,
         html: confirmationHtml(body),
