@@ -66,8 +66,7 @@ const Contact = () => {
       if (dbError) throw dbError;
 
       // Send internal alert + submitter confirmation
-      try {
-        await supabase.functions.invoke("send-lead-emails", {
+      const mail = supabase.functions.invoke("send-lead-emails", {
           body: {
             source: "contact",
             lead_id: `${form.email.trim()}-${Date.now()}`,
@@ -82,12 +81,10 @@ const Contact = () => {
             },
           },
         });
-      } catch {
-        console.warn("Lead emails could not be sent.");
-      }
+
 
       // POST to CRM
-      const crmRes = await fetch(
+      const crm = fetch(
         "https://oyjbpxdcazamsdtrrmey.supabase.co/functions/v1/receive-inquiry",
         {
           method: "POST",
@@ -107,15 +104,18 @@ const Contact = () => {
         }
       );
 
-      if (!crmRes.ok) {
-        throw new Error("CRM submission failed");
-      }
+      // The insert is durable. A delivery outage must not prompt another insert.
+      const [email, sync] = await Promise.allSettled([mail, crm]);
+      if (email.status === "rejected" || email.value.error || sync.status === "rejected" || !sync.value.ok) {
+        toast.warning("Inquiry saved. Delivery could not be fully confirmed. For urgent requests, call 647-832-9775.");
+      } else {
 
-      toast.success("Thank you! We'll be in touch soon.");
+        toast.success("Thank you! We'll be in touch soon.");
+      }
       setForm({ name: "", email: "", organization: "", service_interest: "", message: "" });
     } catch (err) {
       console.error(err);
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Could not confirm your inquiry. Please email rovonn@impactloop.ca or call 647-832-9775.");
     } finally {
       setIsSubmitting(false);
     }
