@@ -87,14 +87,14 @@ function FilmCarousel() {
       </div>
       <div className={styles.shell}>
         <div className={styles.copy}>
-          <p className={styles.eyebrow}><span className={styles.mark} />Documentary films &amp; impact reporting</p>
+          <p className={styles.eyebrow}><span className={styles.mark} />Production for nonprofits &amp; organizations</p>
           <h1><span>Show what</span>{" "}<em>changed.
             <svg viewBox="0 0 410 56" aria-hidden="true" fill="none">
               <path d="M4 40C77 22 201 10 297 19C390 28 365 53 342 40C316 25 359 3 406 9"
                 pathLength="1" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
           </em></h1>
-          <p className={styles.intro}>We help nonprofits show funders what changed through documentary films and impact reports.</p>
+          <p className={styles.intro}>We produce events, tell stories on video, document program impact and create content for nonprofits and organizations.</p>
           <a href="#work" className={styles.explore}>Explore our work <ArrowDown size={18} /></a>
         </div>
         <div className={styles.console}>

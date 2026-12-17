@@ -262,8 +262,8 @@ const Header = () => {
           <Link to="/about" className={navLinkClass(location.pathname === "/about")}>About</Link>
           <Link to="/contact" className={navLinkClass(location.pathname === "/contact")}>Contact</Link>
 
-          <Link to="/bookings?type=strategy" className="btn-primary text-xs !px-5 !py-2">
-            Free Impact Snapshot
+          <Link to="/contact" className="btn-primary text-xs !px-5 !py-2">
+            Contact us
           </Link>
         </nav>
 
@@ -302,11 +302,11 @@ const Header = () => {
               <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className="text-lg font-medium py-2 text-foreground/60 hover:text-foreground">Contact</Link>
 
               <Link
-                to="/bookings?type=strategy"
+                to="/contact"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="btn-primary text-center mt-4"
               >
-                Free Impact Snapshot
+                Contact us
               </Link>
             </nav>
           </motion.div>

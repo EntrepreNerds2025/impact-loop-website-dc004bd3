@@ -21,7 +21,7 @@ function SiteHeader() {
       <Link className={styles.brand} to="/"><img src={logo} alt="" />Impact Loop</Link>
       <nav aria-label="Main">{links}</nav>
       <div className="flex items-center gap-1">
-        <Link to="/bookings" className={styles.action}>Start a project <ArrowUpRight /></Link>
+        <Link to="/contact" className={styles.action}>Contact us <ArrowUpRight /></Link>
         <Sheet>
           <SheetTrigger className={styles.menu} aria-label="Open menu"><Menu /></SheetTrigger>
           <SheetContent aria-describedby={undefined} className={styles.drawer}>

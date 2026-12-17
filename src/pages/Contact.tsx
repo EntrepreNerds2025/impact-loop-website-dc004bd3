@@ -1,26 +1,23 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
-import Layout from "@/components/layout/Layout";
+import Layout from "@/components/layout/StudioLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { setSEO, resetSEO } from "@/lib/seo";
 
-const serviceOptions = [
-  "Video Production",
-  "Consulting",
-  "Custom Software / App Development",
-  "Workshops & Training",
-  "Impact Media Hub",
-  "Story System Setup",
-  "Other",
-];
+import { services } from "@/lib/services";
+import { useSearchParams } from "react-router-dom";
+
+const serviceOptions = services.map(item => item.heading);
 
 const Contact = () => {
+  const [query] = useSearchParams();
+  const selected = query.get("service") || "";
   useEffect(() => {
     setSEO({
       title: "Contact: Impact Loop",
-      description: "Get in touch with Impact Loop. Reach out about video production, consulting, workshops, or storytelling strategy.",
+      description: "Get in touch with Impact Loop. Reach out about video production, event production, storytelling video, program impact documentation or content creation.",
       ogType: "website",
     });
     return resetSEO;
@@ -31,7 +28,7 @@ const Contact = () => {
     name: "",
     email: "",
     organization: "",
-    service_interest: "",
+    service_interest: serviceOptions.includes(selected) ? selected : "",
     message: "",
   });
 
@@ -44,7 +41,7 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.name.trim() || !form.email.trim() || !form.service_interest || !form.message.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -59,7 +56,7 @@ const Contact = () => {
           name: form.name.trim(),
           email: form.email.trim(),
           organization: form.organization.trim() || null,
-          service_interest: form.service_interest,
+          service_interest: form.service_interest || "General inquiry",
           message: form.message.trim(),
         });
 
@@ -76,7 +73,7 @@ const Contact = () => {
               organization: form.organization.trim() || undefined,
             },
             details: {
-              "Service Interest": form.service_interest,
+              "Service Interest": form.service_interest || "General inquiry",
               Message: form.message.trim(),
             },
           },
@@ -97,7 +94,7 @@ const Contact = () => {
             first_name: form.name.trim(),
             email: form.email.trim(),
             company_name: form.organization.trim() || undefined,
-            service_interest: form.service_interest,
+            service_interest: form.service_interest || "General inquiry",
             message: form.message.trim(),
             business_unit: "impact_loop",
           }),
@@ -123,31 +120,9 @@ const Contact = () => {
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="pt-32 pb-20 bg-impact-dark">
+      <section className="py-8 section-cream text-foreground">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <p className="text-impact-blue font-medium text-sm uppercase tracking-widest mb-4">
-              Get in Touch
-            </p>
-            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-              Let's Start a <span className="text-gradient">Conversation</span>
-            </h1>
-            <p className="text-white/70 text-lg leading-relaxed">
-              Whether you're exploring video production, consulting, or workshops, we'd love to hear from you.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Form + Contact Info */}
-      <section className="py-20 section-cream">
-        <div className="container mx-auto px-6">
+          <h1 className="mx-auto max-w-5xl text-4xl font-semibold mb-6">Contact us</h1>
           <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12">
             {/* Contact Form */}
             <motion.div
@@ -210,17 +185,16 @@ const Contact = () => {
 
                 <div>
                   <label htmlFor="service_interest" className="block text-sm font-medium text-foreground mb-2">
-                    What are you interested in? <span className="text-destructive">*</span>
+                    Service (optional)
                   </label>
                   <select
                     id="service_interest"
                     name="service_interest"
-                    required
                     value={form.service_interest}
                     onChange={handleChange}
                     className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
                   >
-                    <option value="" disabled>Select a service</option>
+                    <option value="">Not sure yet</option>
                     {serviceOptions.map((opt) => (
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
@@ -236,7 +210,7 @@ const Contact = () => {
                     name="message"
                     required
                     maxLength={2000}
-                    rows={5}
+                    rows={3}
                     value={form.message}
                     onChange={handleChange}
                     className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition resize-none"
@@ -292,20 +266,6 @@ const Contact = () => {
                 </div>
               </div>
 
-              <div className="border-t border-border pt-8">
-                <h3 className="font-serif text-xl font-semibold text-foreground mb-4">
-                  Want to book a call instead?
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4">
-                  Schedule a free storytelling diagnostic call and we'll explore what's possible.
-                </p>
-                <a
-                  href="/bookings"
-                  className="inline-flex min-h-11 items-center gap-2 text-primary hover:text-secondary transition-colors font-medium text-sm"
-                >
-                  Book a Story Call →
-                </a>
-              </div>
             </motion.div>
           </div>
         </div>

@@ -8,23 +8,7 @@ import LoopArtwork from "@/components/shared/LoopArtwork";
 import StudioLayout from "@/components/layout/StudioLayout";
 import { trackEvent } from "@/lib/analytics";
 
-const services = [
-  {
-    heading: "Bring a program to life",
-    text: "Book a Story Capture Call to plan a documentary, interviews or an event film.",
-    to: "/bookings?type=story-capture",
-  },
-  {
-    heading: "Give partners a place to share it",
-    text: "Gather your film, photos, quotes and reports in one media hub.",
-    to: "/impact-media-hub",
-  },
-  {
-    heading: "Show funders what changed",
-    text: "Book a free 45-minute Impact Readiness Snapshot. Leave with a plan for what to measure next.",
-    to: "/bookings?type=strategy",
-  },
-];
+import { services } from "@/lib/services";
 
 const Index = () => {
   useEffect(resetSEO, []);
@@ -35,8 +19,8 @@ const Index = () => {
       <section className={`${styles.shell} ${styles.services}`} aria-labelledby="services-title">
         <div>
           <p className={styles.eyebrow}>Work with us</p>
-          <h2 id="services-title">What do you<br />need to <em>show?</em></h2>
-          <Link className={styles.underline} to="/services">All services <ArrowUpRight /></Link>
+          <h2 id="services-title">How we can<br /><em>help.</em></h2>
+          <Link className={styles.underline} to="/contact">Get in touch <ArrowUpRight /></Link>
           <LoopArtwork />
         </div>
         <div className={styles.paths}>

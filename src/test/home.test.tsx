@@ -58,11 +58,12 @@ describe("Impact Loop homepage", () => {
     expect(screen.getByRole("button", { name: "Show Black Creek", pressed: true })).toBeVisible();
   });
 
-  it("links to the right call type and keeps the generic chooser", () => {
+  it("opens the contact form directly and preselects each service", () => {
     openHomepage();
-    expect(screen.getByRole("link", { name: /Story Capture Call/ })).toHaveAttribute("href", "/bookings?type=story-capture");
-    expect(screen.getByRole("link", { name: /Impact Readiness Snapshot/ })).toHaveAttribute("href", "/bookings?type=strategy");
-    expect(screen.getByRole("link", { name: "Start a project" })).toHaveAttribute("href", "/bookings");
+    for (const title of ["Event production", "Storytelling video", "Program impact documentation", "Content creation"]) {
+      expect(screen.getByRole("link", {name: new RegExp(title)})).toHaveAttribute("href", "/contact?service=" + encodeURIComponent(title));
+    }
+    expect(screen.getAllByRole("link", {name:"Contact us"})[0]).toHaveAttribute("href", "/contact");
   });
 
   it("pairs each Black Creek image with a descriptive caption", () => {

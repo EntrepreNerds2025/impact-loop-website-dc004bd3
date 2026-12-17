@@ -18,16 +18,10 @@ function visit(Page: () => JSX.Element) {
 }
 
 describe("Service discovery", () => {
-  it("shows the correct recommendation and preserves the selected directory filter", () => {
+  it("offers four direct inquiry routes without a booking step", () => {
     visit(Services);
-    fireEvent.click(screen.getByRole("button", { name: "Nonprofits" }));
-    expect(screen.queryByText("Strategic Advisory")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Share a program/ }));
-    expect(screen.getByRole("link", { name: /Explore service/ })).toHaveAttribute("href", "/impact-media-hub");
-    expect(screen.getByRole("button", { name: "Nonprofits", pressed: true })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Corporate" }));
-    expect(screen.getByText("Strategic Advisory")).toBeInTheDocument();
-    expect(screen.queryByText("Workshops & Training")).toBeNull();
+    expect(screen.getAllByRole("link", {name:/Ask about/})).toHaveLength(4);
+    expect(document.querySelector('a[href^="/bookings"]')).toBeNull();
   });
 
   it("describes the exact split when comparing on-set and finished images", () => {

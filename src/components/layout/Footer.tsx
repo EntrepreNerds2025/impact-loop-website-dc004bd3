@@ -30,7 +30,6 @@ const Footer = () => {
                 ["Research", "/research"],
                 ["Blog", "/blog"],
                 ["Contact us", "/contact"],
-                ["Book a call", "/bookings"],
               ],
             },
             {
