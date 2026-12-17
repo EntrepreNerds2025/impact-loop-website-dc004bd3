@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 const FROM = Deno.env.get("LEAD_EMAIL_FROM") || Deno.env.get("BOOKING_EMAIL_FROM") || "Impact Loop <hello@impactloop.ca>";
+const CONTACT_FROM = Deno.env.get("CONTACT_EMAIL_FROM") || "Impact Loop <impactloop@rovonnrussell.com>";
 const INTERNAL = Deno.env.get("BOOKING_INTERNAL_EMAIL") || "rovonn@impactloop.ca";
 const REPLY_TO = "rovonn@impactloop.ca";
 
@@ -98,6 +99,7 @@ const confirmationHtml = (p: Payload) => {
 };
 
 const sendResend = async (params: {
+  from: string;
   to: string;
   subject: string;
   html: string;
@@ -117,7 +119,7 @@ const sendResend = async (params: {
     method: "POST",
     headers,
     body: JSON.stringify({
-      from: FROM,
+      from: params.from,
       to: [params.to],
       subject: params.subject,
       html: params.html,
@@ -153,6 +155,7 @@ serve(async (req) => {
 
     try {
       await sendResend({
+        from: body.source === "contact" ? CONTACT_FROM : FROM,
         to: body.source === "contact" ? "rovonnrussell@gmail.com" : INTERNAL,
         subject: `New Lead: ${subjectLabel} — ${body.submitter.name}`,
         html: internalHtml(body),
@@ -166,6 +169,7 @@ serve(async (req) => {
 
     try {
       await sendResend({
+        from: body.source === "contact" ? CONTACT_FROM : FROM,
         to: body.submitter.email,
         subject: `${meta.confirmationLead}`,
         html: confirmationHtml(body),
