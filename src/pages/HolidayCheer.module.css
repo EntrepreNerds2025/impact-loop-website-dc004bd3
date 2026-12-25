@@ -1,6 +1,6 @@
 .intro h1 { margin-top: 22px; }
 .intro h1 span { display: block; font-size: .48em; letter-spacing: -.035em; margin-top: 16px; line-height: 1.12; }
-.logo { background: var(--paper); width: fit-content; padding: 16px 20px; border-radius: 6px; margin-bottom: 28px; }
+.logo { width: fit-content; margin-bottom: 28px; }
 .logo img { width: 210px; height: auto; }
 .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .16em; font-weight: 600; color: var(--home-accent); }
 .description, .about { font-size: clamp(16px, 1.45vw, 21px); line-height: 1.7; max-width: 65ch; }
