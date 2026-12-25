@@ -1,34 +1,42 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUpRight, CalendarDays, Images, MapPin, Video } from "lucide-react";
 import StudioLayout from "@/components/layout/StudioLayout";
 import MediaLightbox, { type MediaItem } from "@/components/shared/MediaLightbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useStoryMeta } from "@/hooks/useStoryMeta";
-import logo from "@/assets/tropicana-holidaycheer-logo.png.asset.json";
+import logo from "@/assets/tropicana-holidaycheer-updated.png.asset.json";
 import ui from "@/components/home/Home.module.css";
 import hub from "@/components/hub/Hub.module.css";
 import s from "./HolidayCheer.module.css";
 
-const collections = [
-  { title: "Holiday Cheer highlights", count: 18, url: "https://drive.google.com/drive/folders/1yidKnCv1CQv2T_7NoLkpQHOIbVIQdc-V" },
-  { title: "Full event photo collection", count: 119, url: "https://drive.google.com/drive/folders/1oUuMHyWVyF8mfDacEYbchDWoDoE7fe-M" },
-];
+const PAGE_SIZE = 18;
 
 export default function HolidayCheer() {
   useStoryMeta("Holiday Cheer: A Community Celebration", "Tropicana Community Services’ Holiday Community Celebration, Saturday, December 12, 2026. Watch the event film and explore the photos.", "/holidaycheer");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const { data: photos = [], isPending, isError, refetch } = useQuery({
+  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["hub-photos", "holidaycheer"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("hub_photos")
-        .select("id,image_url,caption,sort_order").eq("hub_slug", "holidaycheer")
-        .order("sort_order").order("id").limit(100);
-      if (error) throw error;
-      return data;
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const photos: { id: string; image_url: string; caption: string | null; sort_order: number }[] = [];
+      let total = 0;
+      while (photos.length < PAGE_SIZE) {
+        const offset = pageParam + photos.length;
+        const { data: batch, error, count } = await supabase.from("hub_photos")
+          .select("id,image_url,caption,sort_order", { count: "exact" }).eq("hub_slug", "holidaycheer")
+          .order("sort_order").order("id").range(offset, pageParam + PAGE_SIZE - 1);
+        if (error) throw error;
+        total = count ?? total;
+        photos.push(...batch);
+        if (batch.length === 0 || pageParam + photos.length >= total) break;
+      }
+      return { photos, total, nextOffset: pageParam + photos.length };
     },
+    getNextPageParam: page => page.nextOffset < page.total ? page.nextOffset : undefined,
   });
+  const photos = data?.pages.flatMap(page => page.photos) ?? [];
+  const total = data?.pages[0]?.total ?? 0;
   const items: MediaItem[] = photos.map(photo => ({ type: "photo", src: photo.image_url, title: photo.caption ?? "Holiday Cheer event photo" }));
   const cover = photos[0]?.image_url;
 
@@ -67,8 +75,8 @@ export default function HolidayCheer() {
         <div className={ui.shell}>
           <p className={s.eyebrow}>The event film</p>
           <h2>Share in the celebration.</h2>
-          <iframe src="https://player.vimeo.com/video/1257941016?autoplay=0&title=0&byline=0&portrait=0" title="Holiday Cheer — event film" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className={s.player} />
-          <a href="https://vimeo.com/1257941016" target="_blank" rel="noreferrer" className={s.vimeo}>Watch on Vimeo <ArrowUpRight size={16} /></a>
+          <iframe src="https://player.vimeo.com/video/1256549078?autoplay=0&title=0&byline=0&portrait=0" title="Holiday Cheer — event film" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className={s.player} />
+          <a href="https://vimeo.com/1256549078" target="_blank" rel="noreferrer" className={s.vimeo}>Watch on Vimeo <ArrowUpRight size={16} /></a>
           <p className={s.about}>Hosted by Tropicana Community Services, Holiday Cheer brought the community together for the holiday season. The event programme included a holiday lunch, children’s crafts, live steelpan by Tropicana students, and a toy drive and gift distribution led by the Timeless Treasures seniors.</p>
         </div>
       </section>
@@ -76,20 +84,16 @@ export default function HolidayCheer() {
         <div className={ui.shell}>
           <div className={s.heading}><div><p className={s.eyebrow}>Moments from the day</p><h2>Holiday Cheer in photos.</h2></div><p>Open a photo to explore the gallery.</p></div>
           {isPending && <p role="status">Loading event photos…</p>}
-          {isError && <div role="alert"><p>We couldn’t load the photos. You can still open the collections below.</p><button onClick={() => refetch()} className={s.more}>Try again</button></div>}
-          {!isPending && !isError && photos.length === 0 && <p>The photo collections are available below.</p>}
+          {isError && <div role="alert"><p>We couldn’t load the photos. Please try again.</p><button onClick={() => refetch()} className={s.more}>Try again</button></div>}
+          {!isPending && !isError && photos.length === 0 && <p>No event photos are available yet.</p>}
           <div className={s.gallery}>
-            {(showAll ? items : items.slice(0, 9)).map((photo, i) => <button key={photo.src} onClick={() => setLightboxIndex(i)} aria-label={`Open Holiday Cheer photo ${i + 1}`}>
+            {items.map((photo, i) => <button key={photo.src} onClick={() => setLightboxIndex(i)} aria-label={`Open Holiday Cheer photo ${i + 1}`}>
               <img src={photo.src} alt={photo.title} loading="lazy" decoding="async" />
               <span>View photo <ArrowUpRight size={16} /></span>
             </button>)}
           </div>
-          {items.length > 9 && <button className={s.more} onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer photos" : "View all 18 highlights"}</button>}
-          <div className={s.collections}>
-            {collections.map(collection => <a key={collection.url} href={collection.url} target="_blank" rel="noreferrer">
-              <Images size={22} /><div><h3>{collection.title}</h3><p>{collection.count} photos · Open in Google Drive</p></div><ArrowUpRight size={24} />
-            </a>)}
-          </div>
+          {total > 0 && <p className="text-center mt-6 text-sm" aria-live="polite">Showing {items.length} of {total} photos</p>}
+          {hasNextPage && <button className={s.more} disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? "Loading more photos…" : "View more photos"}</button>}
         </div>
       </section>
     </div>
