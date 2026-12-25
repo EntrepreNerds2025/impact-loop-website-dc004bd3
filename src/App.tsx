@@ -20,6 +20,7 @@ const HubExamples = lazy(() => import("./pages/HubExamples"));
 const HubBlackCreekBHM = lazy(() => import("./pages/HubBlackCreekBHM"));
 const HubCafcanOPKT = lazy(() => import("./pages/HubCafcanOPKT"));
 const HubCafcanBYP = lazy(() => import("./pages/HubCafcanBYP"));
+const HolidayCheer = lazy(() => import("./pages/HolidayCheer"));
 const Research = lazy(() => import("./pages/Research"));
 const NonprofitGrowthStudy = lazy(() => import("./pages/NonprofitGrowthStudy"));
 const ReportMetricsThatMatter = lazy(() => import("./pages/ReportMetricsThatMatter"));
@@ -81,6 +82,7 @@ const App = () => (
             <Route path="/booking/reschedule/:token" element={<RescheduleBooking />} />
             <Route path="/booking/cancel/:token" element={<CancelBooking />} />
             <Route path="/impact-media-hub" element={<ImpactMediaHub />} />
+            <Route path="/holidaycheer" element={<HolidayCheer />} />
             <Route path="/hub/demo" element={<HubBlackCreekBHM />} />
             <Route path="/hub/examples" element={<HubExamples />} />
             <Route path="/hub/corporate-demo" element={<HubBlackCreekBHM />} />
